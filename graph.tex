@@ -1,0 +1,57 @@
+% The seven transitions are fixed. Only the partition and the highlighted states change.
+\tikzset{
+ state/.style={draw=Navy,fill=white,text=Navy,line width=1pt,circle,minimum size=8.7mm,
+               inner sep=0pt,font=\large},
+ wedge/.style={state,draw=Teal,fill=Teal!7,text=Teal},
+ redstate/.style={state,draw=Warm,fill=Warm!9,text=Warm},
+ bluestate/.style={state,draw=Cool,fill=Cool!9,text=Cool},
+ stepedge/.style={-{Stealth[length=2.4mm,width=1.85mm]},line width=.9pt,draw=Ink,shorten >=1pt,shorten <=1pt},
+ zone/.style={rounded corners=3.1mm,line width=.75pt},
+}
+% Modes 0 = labels, 1 = z as target, 2 = final partition, 3 = red and blue, 4 = new bottom states.
+\newcommand{\sixstates}[1]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \path[use as bounding box] (-.84,-.98) rectangle (6.82,3.77);
+  \tikzset{us/.style={wedge},ps/.style={wedge},qs/.style={wedge},xs/.style={wedge},
+    ys/.style={state},zs/.style={state},splitline/.style={},yline/.style={},zline/.style={}}
+  \ifcase#1
+    \tikzset{ys/.style={state,draw=Gold,text=Gold,fill=Gold!7},zs/.style={state,draw=Cool,text=Cool,fill=Cool!6}}
+  \or
+    \path[zone,draw=Teal!60,fill=Teal!5] (-.67,3.49) -- (3.03,3.49) -- (3.03,.70)
+       -- (5.06,.70) -- (5.06,-.70) -- (1.58,-.70) -- (1.58,2.12) -- (-.67,2.12) -- cycle;
+    \tikzset{ps/.style={state,fill=Teal,draw=Teal,text=white},qs/.style={ps},us/.style={state},
+      xs/.style={state,double,double distance=1.8pt},zs/.style={state,draw=Teal,text=Teal},
+      zline/.style={draw=Teal,line width=1.4pt}}
+  \or
+    \path[zone,draw=Teal!75,fill=Teal!6] (-.67,2.12) rectangle (3.03,3.49);
+    \tikzset{xs/.style={state},qs/.style={state},yline/.style={draw=Teal,line width=1.4pt}}
+  \or
+    \tikzset{us/.style={redstate},ps/.style={redstate},qs/.style={redstate},
+       xs/.style={bluestate},zs/.style={state,fill=Navy,text=white},zline/.style={draw=Warm,line width=1.28pt}}
+  \or
+    \path[zone,draw=Warm!65,fill=Warm!5] (-.67,3.49) -- (3.03,3.49) -- (3.03,-.70)
+       -- (1.58,-.70) -- (1.58,2.12) -- (-.67,2.12) -- cycle;
+    \tikzset{us/.style={redstate},ps/.style={redstate,double,double distance=1.55pt},qs/.style={ps},
+       xs/.style={bluestate},ys/.style={state,draw=Teal,text=Teal},
+       splitline/.style={draw=Muted,densely dashed},yline/.style={draw=Teal,line width=1.45pt}}
+  \fi
+  \node[us] (u) at (0,2.8) {$u$};
+  \node[ps] (p) at (2.3,2.8) {$p$};
+  \node[qs] (q) at (2.3,0) {$q$};
+  \node[xs] (x) at (4.39,0) {$x$};
+  \node[ys] (y) at (6.13,2.8) {$y$};
+  \node[zs] (z) at (0,0) {$z$};
+  \draw[stepedge] (u) -- (p);
+  \draw[stepedge,splitline] (p) -- (x);
+  \draw[stepedge,splitline] (q) -- (x);
+  \draw[stepedge,yline] (p) -- (y);
+  \draw[stepedge] (x) -- (y);
+  \draw[stepedge,zline] (p) -- (z);
+  \draw[stepedge,zline] (q) -- (z);
+  \ifnum#1=0
+    \foreach \v in {u,p}\node[above=1pt of \v,text=Teal,font=\small] {$W$};
+    \foreach \v in {q,x}\node[below=1pt of \v,text=Teal,font=\small] {$W$};
+    \node[above=1pt of y,text=Gold,font=\small] {$S$};
+    \node[below=1pt of z,text=Cool,font=\small] {$C$};
+  \fi
+\end{tikzpicture}}

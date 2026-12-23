@@ -1,0 +1,237 @@
+% 第一位讲者，00:00 至 08:30
+\section{\partone}
+\begin{frame}[plain,c]
+  \titlepage
+  \talk{一}{00:00--00:20}{
+    如果系统多走了几步，标签却没变，什么时候能忽略这些步骤？我先讲等价的定义和基本算法，随后由我的搭档介绍怎样减少重复扫描。
+  }{第 9 页结束时交接。两人合计约 18 分钟，另留 2 分钟机动。}
+  {Groote, Jansen, Keiren \& Wijs. An $O(m\log n)$ Algorithm for Computing Stuttering Equivalence and Branching Bisimulation. ACM TOCL 18(2), 2017. \href{https://doi.org/10.1145/3060140}{DOI 10.1145/3060140}。}
+\end{frame}
+% 2
+\begin{frame}{标签相同的状态，哪些可以合并？}
+\refs{定义 2.1\qquad 例图据《Stuttering Equivalence》}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.553\textwidth}
+    \sixstates{0}
+  \end{column}
+  \begin{column}{.421\textwidth}
+    \topic{Kripke 结构}
+    $K=(S,AP,{\to},L)$\par
+    \vspace{2mm}
+    $L(s)\subseteq AP$ 表示状态 $s$ 上成立的原子命题。\par
+    \vspace{4mm}
+    图中有 $n=6$ 个状态，$m=7$ 条转移。$u,p,q,x$ 具有相同的标签 $\{W\}$。
+  \end{column}
+\end{columns}
+\vspace{2.3mm}
+\emphtext{问题}\quad $p$ 与 $q$ 都能到达 $y$ 和 $z$。如果从 $q$ 先走到 $x$，还剩哪些选择？
+\talk{一}{00:20--01:10}{
+  图中圆圈是状态，箭头是转移。圈旁的字母是状态标签的简写。这里允许状态没有后继，例如右上角的 $y$ 和左下角的 $z$。我们想把行为相同的状态合并，得到尽可能小的商结构。\par
+  请看 $p$ 和 $q$。从它们出发，都能观察到标签从 $W$ 变成 $S$ 或 $C$。但 $p$ 可以直接走到 $y$，$q$ 必须先到 $x$。这一步虽然没有改变标签，却让通向 $z$ 的选择消失了。等价关系该怎样表达这个差别？
+}{指着图分别走一遍 $p\to y$ 和 $q\to x\to y$，在 $x$ 处稍停。}
+{论文定义 2.1，页 13:5。六状态例取自《Stuttering Equivalence》“Divergence-blind Stuttering Equivalence”一节。}
+\end{frame}
+
+% 3
+\begin{frame}{匹配路径上的中间状态必须保留原来的选择}
+\refs{定义 2.2\qquad 例图据《Stuttering Equivalence》}
+设 $R$ 对称。每当 $sRt$，要求 $L(s)=L(t)$，且每一步 $s\to s'$ 都有匹配路径
+\[
+  t=t_0\to\cdots\to t_k,\qquad
+  {\color{Teal}sRt_i\ (i<k)},\qquad s'Rt_k,\qquad k\ge0.
+\]
+若存在这样的 $R$ 使 $sRt$，则记 $s\dbs t$，称为\emphtext{忽略发散的 Stuttering 等价}。
+\vspace{2mm}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.415\textwidth}
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \node[wedge] (p) at (0,1.56) {$p$};
+      \node[state] (yu) at (4.38,1.56) {$y$};
+      \node[wedge] (q) at (0,0) {$q$};
+      \node[redstate] (x) at (2.19,0) {$x$};
+      \node[state] (yl) at (4.38,0) {$y$};
+      \draw[stepedge] (p)--(yu);
+      \draw[stepedge] (q)--(x);
+      \draw[stepedge] (x)--(yl);
+      \draw[dashed,Teal] (p)--(q) (yu)--(yl);
+      \draw[Warm,dashed,line width=.9pt] (p)--node[sloped,above,font=\small] {$R\,?$} (x);
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{.55\textwidth}
+    \emphtext{$u\dbs p$}\quad $p$ 可用零步匹配 $u\to p$。反过来，$u$ 先到 $p$ 就能跟上它的任一步。\par
+    \vspace{3mm}
+    {\color{Warm}$p\nsim_{\mathrm{dbs}}q$}\quad 匹配 $p\to y$ 要求 $pRx$，但 $x$ 无法匹配 $p\to z$。
+  \end{column}
+\end{columns}
+\talk{一}{01:10--02:25}{
+  这种等价叫 divergence-blind stuttering equivalence，简称 dbs。一个状态走一步，另一个可以用一段路径来匹配。公式中最重要的是最后一步之前的限制。每个中间状态都必须和出发点保持关系，最终状态则要和对方的落点保持关系。由于关系对称，两个方向都要检查。\par
+  路径长度可以为零。例如 $u$ 唯一的动作是走到 $p$，而 $p$ 原地不动就能匹配它。反过来，$u$ 先走到 $p$，再复制 $p$ 的选择，因此它们等价。\par
+  假设 $p$ 与 $q$ 也等价。看图中两条路径，$q$ 想匹配上面的一步，就必须经过 $x$，这要求 $p$ 和 $x$ 相关。但从 $x$ 已经走不到标为 $C$ 的状态，产生矛盾。
+}{虚线表示匹配要求，实线才是转移。下文都用 dbs 指代这种等价。}
+{论文定义 2.2，页 13:5。《Stuttering Equivalence》“Divergence-blind Stuttering Equivalence”一节。}
+\end{frame}
+
+% 4
+\begin{frame}{如何区分能否无限停留在同一标签上？}
+\refs{定义 2.3，第 3 节\qquad 例图据《Stuttering Equivalence》}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.43\textwidth}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[wedge] (a) at (.35,2.7) {$a$};
+    \node[wedge] (b) at (.35,0) {$b$};
+    \node[state] (r) at (3.35,2.7) {$r$};
+    \node[redstate] (d) at (3.35,0) {$s_d$};
+    \draw[stepedge] (a)--(r);
+    \draw[stepedge] (b)--(r);
+    \draw[stepedge] (b) to[out=155,in=205,looseness=6] (b);
+    \draw[stepedge,Warm,dashed] (b)--(d);
+    \draw[stepedge,Warm,dashed] (d) to[out=25,in=-25,looseness=6] (d);
+    \node[above=1pt of a,Teal] {$A$};
+    \node[below=1pt of b,Teal] {$A$};
+    \node[above=1pt of r] {$B$};
+    \node[below=1pt of d,Warm] {$d$};
+  \end{tikzpicture}\par
+  {\small\color{Muted}红色虚线表示新增的转移。}
+  \end{column}
+  \begin{column}{.525\textwidth}
+    \topic{原图 $K$}
+    $a\dbs b$，因为 $a$ 可用零步匹配 $b$ 的自环。只有 $b$ 能永远停留在标签 $A$。\par
+    \vspace{4mm}
+    \topic{扩展图 $K_d$}
+    添加标签为 $\{d\}$ 的新状态 $s_d$ 及其自环。让每个同标签环上的状态都连向 $s_d$。此时 $a$ 无法匹配 $b\to s_d$。
+  \end{column}
+\end{columns}
+\vspace{4mm}
+\centering
+{\large $s,t$ 在 $K$ 中 Stuttering 等价 $\iff$ $s,t$ 在 $K_d$ 中 dbs 等价}
+\talk{一}{02:25--03:20}{
+  先只看黑色实线。两个状态都能去 $r$，而 $b$ 还有一个自环。按照刚才的定义，自环可以用零步匹配，于是这两个状态等价。如果关心系统能否无限期保持同一标签，这个差别就必须保留下来。\par
+  论文用一个新标签把它变成可观察的选择。我们保留原图，在每个同标签环上的状态加一条边，指向带自环的新状态。这样 $b$ 有了 $a$ 无法匹配的出口。只要在线性时间内完成这个变换，就能把普通的 Stuttering 等价交给同一个 dbs 算法。
+}{先记录同标签环，再做缩点。顺序倒过来会丢掉发散信息。}
+{论文定义 2.3，页 13:5–6。《Stuttering Equivalence》“Stuttering Equivalence”一节，图中另用 $a,b,r$ 表示状态。}
+\end{frame}
+
+% 5
+\begin{frame}{分支双模拟也可以化为 dbs 等价}
+\refs{定义 7.1–7.3，定理 7.4}
+标号转移系统（LTS）用 $\tau$ 表示内部动作。对称关系 $R$ 是\emphtext{分支双模拟}，当且仅当对每个 $sRt$ 和每步 $s\xrightarrow{a}s'$，下列条件至少有一个成立。
+\vspace{3mm}
+\[
+  a=\tau\ \land\ s'Rt
+  \qquad\text{或}\qquad
+  t\xrightarrow{\tau^*} t'\xrightarrow{a}t'',\quad
+  {\color{Teal}sRt'},\quad s'Rt''.
+\]
+\vspace{1mm}
+\begin{center}
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lp{.51\linewidth}@{}}
+\toprule
+\textbf{LTS 中的转移} & \textbf{嵌入后的 Kripke 结构 $K_A$}\\
+\midrule
+$s\xrightarrow{\tau}t$ & $s[\bot]\longrightarrow t[\bot]$\\
+$s\xrightarrow{a}t,\quad a\neq\tau$ & $s[\bot]\longrightarrow {\color{Teal}\langle a,t\rangle[a]}\longrightarrow t[\bot]$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\centering 对任意原状态 $s,t$，\emphtext{$s\sim_b t$ 当且仅当它们在 $K_A$ 中 dbs 等价。}
+\talk{一}{03:20--04:15}{
+  同样的问题也会出现在带动作的系统里。内部动作如果不改变关系，对方可以原地不动。否则，对方要先走若干个内部动作，再执行对应的动作，并且在执行前仍和原来的出发点相关。\par
+  论文把动作移到状态上。所有原状态都带一个新的统一标签。内部动作保留为直边，可见动作则经过一个带动作标签的中间状态。这样可见动作一定改变标签，无法被零步跳过。定理 7.4 说明，只要比较嵌入图中原状态的 dbs 等价，就能得到分支双模拟。
+}{回到六状态图。接下来只需求解 Kripke 结构上的 dbs 等价类。}
+{论文第 7 节，页 13:28–29。《Stuttering Equivalence》“Branching Bisimulation”和“从 LTS 到 Kripke Structure”。}
+\end{frame}
+
+% 6
+\begin{frame}{用块内可达性判断是否需要分裂}
+\refs{第 3 节，页 13:6–7}
+\topic{初始划分 $\Part_0$}
+将标签相同的状态放入同一个块。块内的边称为\emphtext{惰性边}。收缩各块内部的强连通分量并删除自环后，每个块的内部都是有向无环图。\par
+\vspace{4.5mm}
+\topic{目标集合 $C$ 是若干完整块的并}
+从块 $B$ 出发，到达 $C$ 之前必须始终留在 $B$ 内。允许走零步。
+\[
+  \spb(B,C)=\bigl\{s_0\in B\mid
+  \exists\,s_0\to\cdots\to s_k,\ {\color{Teal}s_i\in B\ (i<k)},\ s_k\in C\bigr\}.
+\]
+\vspace{1mm}
+\emphtext{稳定}\quad 若 $\spb(B,C)=B$ 或 $\varnothing$，则 $B$ 对 $C$ 稳定。\par
+\vspace{2.5mm}
+\emphtext{分裂}\quad 否则 $C$ 是分裂器，将 $B$ 分为 $\spb(B,C)$ 和 $B\setminus\spb(B,C)$。
+\talk{一}{04:15--05:20}{
+  按照标签分块后，等价的状态一定在一起，但有些不等价的状态也暂时放在一起。我们可以把同一个块里互相可达的状态缩成一个点。因为从其中任何一点都可以走到其他点再离开，所以缩点保留了 dbs 等价。这样去掉自环后，块内就没有环了。\par
+  现在挑一个目标集合 $C$。对源块 $B$ 中的每个状态，问能否沿块内的边走若干步，再进入 $C$。如果 $B$ 已经包含在 $C$ 中，就允许零步到达。答案一致就称为稳定。否则，能到和不能到的两组状态必须分开。
+}{强调路径只允许最后一步离开源块。普通的图可达性不满足这个限制。}
+{论文第 3 节，页 13:6–7。《Stuttering Equivalence》“无环划分”“分裂器和稳定性”。}
+\end{frame}
+
+% 7
+\begin{frame}{底状态能直接检出不稳定的块}
+\refs{引理 3.2，算法 1\qquad 例图据《Stuttering Equivalence》}
+\emphtext{底状态}没有惰性出边。块内无环，因此每个状态都能沿惰性边到达底状态。\par
+\vspace{1mm}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.55\textwidth}
+  \sixstates{1}
+\end{column}
+\begin{column}{.435\textwidth}
+  \topic{用 $\{z\}$ 检查 $B=\{u,p,q,x\}$}
+  沿 $z$ 的入边标记 $p,q$。唯一的底状态 $x$ 没有指向 $z$ 的边，所以要分裂。\par
+  \vspace{4mm}
+  \topic{沿惰性边反向搜索}
+  由 $p$ 找到前驱 $u$。因此可达侧是 $\{u,p,q\}$，另一侧只有 $x$。
+\end{column}
+\end{columns}
+\vspace{.7mm}
+{\small 对不相交的 $B,C$，$B$ 不稳定 $\iff$ 有状态直达 $C$，同时有底状态无法直达 $C$。}
+\talk{一}{05:20--06:25}{
+  怎么快速判断两个答案是否都出现了？对于块外目标，只要有人能到，就一定能找到最后一条进入目标的边。反过来，若有人不能到，从它出发一直沿块内的边走，最后遇到的底状态也一定不能到，否则原来的状态就能借道过去。\par
+  现在把 $z$ 作为目标。绿色实心的 $p$ 和 $q$ 都有直接的边。双圈标出的 $x$ 只有到 $y$ 的边，所以它虽然有出边，却是当前块的底状态。它没有到 $z$ 的边，必须分裂。我们再从标记点反向追溯，发现 $u$ 也能通过 $p$ 到达 $z$。
+}{别把所有未标记状态直接分到另一侧。$u$ 是未标记但可达的例子。}
+{论文引理 3.2，页 13:8。《Stuttering Equivalence》“Bottom States”和“复杂度证明”。}
+\end{frame}
+
+% 8
+\begin{frame}{第二次分裂把 $p$ 和 $q$ 区分开}
+\refs{算法 1，引理 3.1\qquad 例图据《Stuttering Equivalence》}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.55\textwidth}
+  \sixstates{2}
+\end{column}
+\begin{column}{.43\textwidth}
+  \topic{用 $\{y\}$ 检查新块 $\{u,p,q\}$}
+  $p$ 直达 $y$，$u$ 可以经 $p$ 到达 $y$。\par
+  \vspace{2.5mm}
+  路径 $q\to x\to y$ 提前离开了新块，因此 $q$ 要单独成块。\par
+  \vspace{4mm}
+  \topic{最终划分}
+  $\bigl\{\{u,p\},\{q\},\{x\},\{y\},\{z\}\bigr\}$
+\end{column}
+\end{columns}
+\vspace{1mm}
+\emphtext{正确性}\quad 每次细化都保留等价对。所有块稳定后，同块关系满足 dbs 的匹配条件。
+\talk{一}{06:25--07:35}{
+  刚才分出了 $x$。现在以 $y$ 为目标，$q$ 还能到达 $y$ 吗？从整张图看当然能，但第一步就经过了新块以外的 $x$。所以这条路径不算。再分一次，最终只剩 $u$ 和 $p$ 仍在同一个块里。\par
+  正确性要从两个方向看。第一，等价的两点可以逐步匹配到目标的路径。只要之前没有拆散等价对，匹配路径也会留在相应块里，因而这一轮不会把它们分开。第二，终止时，若同块的一点走到了某个目标块，稳定性保证另一点也有一条合格路径。把同块关系取作 $R$，恰好满足刚才的定义。
+}{用 $u,p$ 验证结果。它们同块，其他四个状态各自成块。}
+{论文引理 3.1 与算法 1，页 13:6–8。《Stuttering Equivalence》“划分和 dbs 等价的关系”“新的底状态”。}
+\end{frame}
+
+% 9
+\begin{frame}{基本算法的时间上界为何是 $O(mn)$？}
+\refs{算法 1，引理 3.1–3.2\qquad 沿用第 2 节假设 $n=O(m)$}
+\trow{寻找分裂器}{按目标块扫描入边，仅检查这些边来自的其他块。每个底状态对同一目标只计一次。每轮共 $O(n+m)$。}{3.5mm}
+\trow{执行细化}{选定分裂器后，在所有受影响的块内反向搜索并分块。这些块互不相交，总计 $O(n+m)$。}{3.5mm}
+\trow{重复至稳定}{每次成功细化至少多出一个块，最多细化 $n-|\Part_0|$ 次，最后再检查一次。}{1mm}
+\[
+  T=O\bigl((n-|\Part_0|+1)(n+m)\bigr)={\color{Teal}O(mn)}.
+\]
+\centering 即使只分出一个状态，下一轮也可能重新检查整张图。
+\talk{一}{07:35--08:30}{
+  算法只需枚举单个目标块，因为到达块的并集，就意味着到达其中某一个块。寻找分裂器的过程中，每个候选只检查自己的入边，同一底状态对同一目标只记一次。找到分裂器后才做反向搜索。所以每轮开销是线性的。\par
+  从初始块数到最多 $n$ 个块，只能成功细化线性次。按论文的假设，状态数至多是边数的常数倍，于是时间上界是 $O(mn)$，空间是 $O(m)$。\par
+  如果只分出了一个状态，下一轮还需要从头扫一遍吗？下面请我的搭档介绍论文怎样避免这些重复工作。
+}{08:30 交接。第二位讲者从第 10 页开始。}
+{论文第 2–3 节，页 13:5–8。《Stuttering Equivalence》“Basic Partition Refinement”和“复杂度证明”。}
+\end{frame}

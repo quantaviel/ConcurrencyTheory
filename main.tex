@@ -1,0 +1,73 @@
+% !TeX program = xelatex
+\documentclass[UTF8,aspectratio=169,11pt,fontset=fandol]{ctexbeamer}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usetheme[maxplus,default,red]{sjtubeamer}
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
+\definecolor{Navy}{HTML}{102E49}
+\definecolor{Ink}{HTML}{152F43}
+\definecolor{Muted}{HTML}{526A7B}
+\definecolor{Teal}{HTML}{006E6B}
+
+\colorlet{Warm}{sjtuRedPrimary}
+\colorlet{Cool}{sjtuBluePrimary}
+\definecolor{Soft}{HTML}{EBF2F5}
+\definecolor{Gold}{HTML}{946011}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamerfont{frametitle}{size=\fontsize{15.0}{18},series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.42}
+\setlength{\tabcolsep}{5pt}
+\newcommand{\refs}[1]{\gdef\papercite{#1}\color{Ink}}
+\def\papercite{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=4mm,dp=3mm,leftskip=9mm,rightskip=9mm]{normal text}%
+    \color{Muted}\mdseries\fontsize{7.3}{9}\selectfont
+    Groote et al. (2017)\enspace\papercite\hfill
+    {\color{cprimary}\insertsectionhead}\hspace{5mm}{\color{cprimary}\bfseries\insertframenumber}\enspace/\enspace\inserttotalframenumber
+  \end{beamercolorbox}}
+\newcommand{\emphtext}[1]{{\bfseries\color{cprimary}#1}}
+\newcommand{\topic}[1]{\par{\bfseries\color{Navy}#1}\par\vspace{1.2mm}}
+\newcommand{\dbs}{\mathrel{\sim_{\mathrm{dbs}}}}
+\newcommand{\spb}{\operatorname{split}}
+\newcommand{\Part}{\mathcal P}
+\newcommand{\Cons}{\mathcal C}
+\newcommand{\partone}{\texorpdfstring{I\enspace 基本概念与 $O(mn)$ 算法}{I  基本概念与 O(mn) 算法}}
+\newcommand{\parttwo}{\texorpdfstring{II\enspace $O(m\log n)$ 算法}{II  O(m log n) 算法}}
+\newcommand{\trow}[3]{\par\noindent\begin{minipage}[t]{.23\linewidth}\color{cprimary}\bfseries #1\end{minipage}%
+  \begin{minipage}[t]{.765\linewidth}#2\end{minipage}\par\vspace{#3}}
+% The second PDF contains the slide above its native Beamer notes.
+\ifdefined\SpeakerEdition
+  \hypersetup{draft}
+  \setbeameroption{show notes on second screen=bottom}
+  % Clip the SJTU cover at the bottom of the projected slide.
+  \pgfpageslogicalpageoptions{1}{border code=\pgfusepath{clip}}
+\else
+  \setbeameroption{hide notes}
+\fi
+\setbeamertemplate{note page}{\sffamily\color{Ink}\insertnote}
+\newcommand{\talk}[5]{\note{%
+   \vbox to 8.45cm{%
+   {\color{cprimary}\hrule height .7pt}\vspace{3.3mm}
+   {\fontsize{11.5}{14}\selectfont\bfseries\color{Navy}第#1位讲者\hfill #2\par}
+   \vspace{3mm}
+   {\fontsize{10}{15}\selectfont\setlength{\parskip}{1.8mm}#3\par}
+   \vfill
+   {\fontsize{9}{12.5}\selectfont\color{cprimary}\bfseries #4\par}
+   \vspace{3.6mm}
+   {\fontsize{7.5}{10.2}\selectfont\color{Muted}#5\par}%
+   }}}
+\input{graph}
+\title{Stuttering 等价与分支双模拟}
+\subtitle{\texorpdfstring{划分细化算法\quad 从 $O(mn)$ 到 $O(m\log n)$}{划分细化算法}}
+\author{\texorpdfstring{论文作者\quad Groote, Jansen, Keiren \& Wijs}{Groote, Jansen, Keiren and Wijs}}
+\institute{ACM TOCL, Vol. 18, No. 2, Article 13 (2017)}
+\date{并发理论\quad 论文研读}
+\hypersetup{pdfsubject={Groote, Jansen, Keiren \& Wijs (2017)},pdfkeywords={stuttering equivalence, branching bisimulation, partition refinement}}
+\begin{document}
+\input{part1}
+\input{part2}
+\end{document}

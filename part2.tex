@@ -1,0 +1,233 @@
+% 第二位讲者，08:30 至 18:00
+\section{\parttwo}
+% 10
+\begin{frame}{用星座记录已经检查过的目标集合}
+\refs{不变量 4.1，定理 4.2，算法 2}
+在块划分 $\Part$ 之上维护粗划分 $\Cons$。每个\emphtext{星座}都是一个或多个块的并。
+\par\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[anchor=west,font=\small] at (0,1.86) {初始星座};
+  \node[anchor=west,font=\small] at (0,.16) {分出 $\{y\}$ 后};
+  \foreach \h in {1.86,.16} {
+    \foreach \x/\name in {3.35/y,5.02/z,6.87/u,8.1/p,9.33/q,10.56/x}
+      \node[font=\large] at (\x,\h) {$\name$};
+    \draw[Muted,line width=.65pt] (5.86,\h-.33)--(5.86,\h+.33);
+  }
+  \draw[Muted,line width=.65pt] (4.13,1.53)--(4.13,2.19);
+  \draw[Teal,line width=.95pt] (2.6,2.38) rectangle (11.42,1.34);
+  \draw[Teal,line width=.95pt] (2.6,.68) rectangle (4.01,-.36);
+  \draw[Teal,line width=.95pt] (4.25,.68) rectangle (11.42,-.36);
+  \node[anchor=west,Teal] at (11.68,1.86) {$S$};
+  \node[anchor=west,Teal] at (11.68,.16) {$S\setminus\{y\}$};
+  \node[font=\footnotesize,text=Muted] at (8.7,1.0) {$B=\{u,p,q,x\}$};
+\end{tikzpicture}
+\end{center}
+\emphtext{不变量}\quad 每轮结束时，$\Part$ 中每个块对 $\Cons$ 中每个星座都稳定。\par
+\vspace{2mm}
+当每个星座都只含一个块时，$\Part=\Cons$，算法就得到了稳定划分。
+\talk{二}{08:30--09:40}{
+  上一位讲者问，能不能把之前的检查利用起来？论文借用了 Paige 和 Tarjan 的思路，在细划分上再维护一层粗划分，其中的每个集合称为星座。图里细竖线区分块，绿色外框表示星座。最开始所有状态都在同一个星座里，每个状态走零步就能到达，所以不变量自动成立。\par
+  把 $y$ 单独拿出来。右边的四个同标签状态都能按规则到达 $y$，特别是 $q$ 此时还可以借道 $x$。它们又都属于剩余的星座，因此细划分暂时不用改变。\par
+  每轮星座数加一，至多有 $n$ 个星座。如果每个星座最终只含一个块，那么对所有星座稳定就是对所有块稳定，前半场的正确性论证可以直接复用。
+}{交接后先指绿色外框，再指内部的三个块。第一轮只改变星座。}
+{论文第 4 节，不变量 4.1、定理 4.2，页 13:8–9。《Stuttering Equivalence》“Constellations”。}
+\end{frame}
+
+% 11
+\begin{frame}{分出小块 $A$ 后，为何还要检查余集 $D$？}
+\refs{算法 2，第 2.5、2.10–2.28 行，第 5.1 节}
+每轮从含多个块的星座 $C$ 中取一个块 $A$，使 $|A|\le |C|/2$。令 $D=C\setminus A$。\par
+\vspace{2mm}
+标记 $A$ 及其直接前驱，只处理含标记的块。对每个这样的块 $B$，先按 $A$ 细化。\par
+\vspace{4mm}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.45\textwidth}
+\centering
+\begin{tikzpicture}
+  \draw[zone,draw=Muted,fill=Soft] (-.77,-.69) rectangle (.77,2.89);
+  \node[redstate] (s) at (0,1.95) {$s$};
+  \node[redstate] (t) at (0,0) {$t$};
+  \node[above=1pt of s,text=Muted,font=\small] {$B$};
+  \node[state,rounded corners=1mm,rectangle,minimum width=1.35cm] (a) at (4,0) {$A$};
+  \node[state,rounded corners=1mm,rectangle,minimum width=1.35cm] (d) at (4,1.95) {$D$};
+  \draw[stepedge,Warm] (s)--(a);
+  \draw[stepedge,Warm] (t)--(a);
+  \draw[stepedge] (s)--(d);
+\end{tikzpicture}
+\par{\small $s,t$ 都能到 $A$，只有 $s$ 能到 $D$。}
+\end{column}
+\begin{column}{.512\textwidth}
+  \topic{\textcolor{Cool}{蓝侧 $U=B\setminus\spb(B,A)$}}
+  蓝侧对 $D$ 已稳定。若原来都能到 $C$，蓝侧就只能到 $D$，途中也不会经过红侧。\par
+  \vspace{4mm}
+  \topic{\textcolor{Warm}{红侧 $R=\spb(B,A)$}}
+  红侧还要检查 $D$。即使 $R=B$，也可能只有部分状态能到 $D$。
+\end{column}
+\end{columns}
+\talk{二}{09:40--10:45}{
+  每次从一个含多个块的星座中取出一个不超过一半的块，记作 $A$，剩下的部分记作 $D$。比较星座中首尾两个块，取较小者就能满足这个要求。扫描 $A$ 的入边就能找到受影响的块。这里有一个容易漏掉的步骤。图中两个状态都能到 $A$，第一次检查不会分裂，但其中只有一个能到 $D$，因此还要第二次检查。\par
+  哪些地方可以略过？蓝侧不能到 $A$，也不可能经过红侧，否则就能借道过去。由于原来对整个星座稳定，蓝侧要么全部能到 $D$，要么全部不能。只有红侧还需检查 $D$。若细化产生了新底状态，还要先处理它们，后面会看到原因。
+}{此处 $s,t$ 是单独的反例。两者在同一块内，块内没有边。}
+{论文算法 2，页 13:11，第 5.1 节，页 13:12–13。《Stuttering Equivalence》“Constellations”末尾两状态例。}
+\end{frame}
+
+% 12
+\begin{frame}{红蓝搜索交替进行，只需找全较小的一侧}
+\refs{算法 3，第 5.2 节\qquad 例图据《Stuttering Equivalence》}
+以下设源块与目标不相交。若源块包含在目标中，所有状态都能零步到达。\par
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.55\textwidth}
+  \sixstates{3}
+\end{column}
+\begin{column}{.435\textwidth}
+  \topic{\textcolor{Warm}{红色表示能到达目标}}
+  从直达目标的状态开始。只要有一个惰性后继是红色，就把前驱染红。\par
+  \vspace{3mm}
+  \topic{\textcolor{Cool}{蓝色表示不能到达目标}}
+  从无法直达目标的底状态开始。若前驱无法直达目标，且惰性后继全蓝，就把它染蓝。
+\end{column}
+\end{columns}
+\vspace{1mm}
+两个协程按\emphtext{工作量}轮换。某侧超过半数就暂停它，找全较小侧后只移动这一侧。\par
+\vspace{1.6mm}
+本例以 $\{z\}$ 为目标，$\color{Warm}R=\{u,p,q\}$，$\color{Cool}U=\{x\}$。只需把 $x$ 移到新块。
+\talk{二}{10:45--12:00}{
+  第二个问题是，分裂时怎么知道哪边较小？如果先搜完整个块再比较，已经付出了全块扫描的代价。现在从剩下的星座里分出 $z$。论文交替做两种搜索。红色从直达目标的状态沿惰性入边反向传播，一个红色后继就足够了。\par
+  蓝色更严格。对每个访问到的前驱，记录还有多少惰性后继没有变蓝。计数减到零，再确认没有直达目标的边，才可以染蓝。块内没有环，所以可以从底状态逐步推出答案。\par
+  一个状态可能有很多入边，所以两个协程要按基本操作轮换。较小侧找全时，另一侧花的时间也只与它相当。超过半数的一侧会提前停下。图中只需移走蓝色的 $x$。
+}{强调停止条件。先完成的一侧还须不超过半数，才可直接作为较小侧。}
+{论文算法 3，页 13:14–17，尤其第 3.4、3.18–3.29 行。《Stuttering Equivalence》“块的细化（Refine）”。}
+\end{frame}
+
+% 13
+\begin{frame}{新底状态可能破坏对旧星座的稳定性}
+\refs{图 1，引理 4.3\qquad 例图据《Stuttering Equivalence》}
+先分出星座 $\{y\}$，再分出 $\{z\}$。此时，原来的惰性边 $p\to x$ 和 $q\to x$ 都跨出了红块。\par
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.55\textwidth}
+  \sixstates{4}
+\end{column}
+\begin{column}{.435\textwidth}
+  \topic{分裂前}
+  $x$ 是唯一底状态。$q$ 可以沿 $q\to x\to y$ 到达目标 $\{y\}$。\par
+  \vspace{3mm}
+  \topic{分裂后}
+  $p,q$ 都成为红块的新底状态。只有 $p$ 能直达 $y$，$q$ 不能再借道 $x$。
+\end{column}
+\end{columns}
+\centering
+\emphtext{复查 $\{y\}$}\qquad $\spb(\{u,p,q\},\{y\})=\{u,p\}$，所以单独分出 $\{q\}$。
+\talk{二}{12:00--12:55}{
+  既然检查过 $y$，为什么现在又要检查它？两条虚线表示还在图中、但已经跨出红块的边。$p$ 和 $q$ 同时失去了最后一条惰性出边，成了新的底状态。\par
+  这时 $p$ 仍有通向 $y$ 的边，而 $q$ 的唯一办法是先去块外的 $x$。所以红块对原来的星座不再稳定。这说明，不变量可能在分裂时失效。重新检查 $y$ 就能分出 $q$。之后再把剩下的星座逐个拆成单块，细划分不再改变。
+}{这里的 $\{y\}$ 是旧星座。本轮 $A=\{z\}$，剩余部分 $D$ 是原来的四状态集合。}
+{论文图 1、引理 4.3，页 13:10。《Stuttering Equivalence》“新的底状态”六状态例。}
+\end{frame}
+
+% 14
+\begin{frame}{哪些状态需要重新检查？}
+\refs{引理 4.3、5.4，算法 4，第 5.3 节}
+\emphtext{引理 4.3}\quad 若子块没有产生新底状态，它就继承原块对旧星座的稳定性。\par
+\vspace{5mm}
+\trow{分离新旧底状态}{在红块 $R$ 中，把仍能沿惰性边到达旧底状态的点归入 $H$。只有 $K=R\setminus H$ 需要复查旧星座。}{4mm}
+\trow{登记复查目标}{按 $K$ 到各星座的非空转移区间登记目标。用有序集合逐个取出目标，对相应子块再次细化。}{4mm}
+\trow{局部回查}{若又产生新底状态，只对新分出的待查部分补做先前的检查。其余部分保留检查进度。}{3.5mm}
+{\small 六状态例中，旧底状态 $x$ 已离开红块。因此 $H=\varnothing$，$K=\{u,p,q\}$。}
+\talk{二}{12:55--14:05}{
+  为什么能只做局部修复？如果一个子块不再稳定，它必然有一个不能直达目标的底状态。原块能到目标且原来稳定，所以每个旧底状态都有一条到目标的边。造成问题的底状态只能是新的。\par
+  算法先把能沿块内路径走到旧底状态的部分留下，这部分可以继承之前的稳定性。剩下的 $K$ 要重新检查。可能只有非底状态能直达某个星座，因此要考虑整个 $K$ 的出边。登记时只取区间，无须逐边重扫。目标按顺序处理，如果中途又产生新底状态，就只为新增的部分回查。\par
+  这一步在每次细化之后立即进行。第一次按 $A$ 细化后，$K$ 已经检查过当前各星座，返回的 $H$ 还要按 $D$ 检查。
+}{本例 $H$ 为空。一般情形下，旧底状态及能到达它们的点都留在 $H$。}
+{论文引理 4.3、5.4 和算法 4，页 13:10、13:18–21。《Stuttering Equivalence》“对新底状态的处理”。}
+\end{frame}
+
+% 15
+\begin{frame}{如何避免扫描大星座 $D$ 的全部入边？}
+\refs{算法 2，第 2.14–2.18、2.26 行，第 6.1–6.4 节}
+把 $p$ 的三条出边按目标星座分组。分出 $A=\{z\}$ 时，更新对应的区间。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \foreach \h/\desc in {1.86/分出前,0/分出后}{
+    \node[anchor=east] at (-.45,\h) {\desc};
+    \draw[Muted,line width=.65pt] (0,\h-.36) rectangle (9.9,\h+.36);
+    \foreach \x in {3.3,6.6} \draw[Muted] (\x,\h-.36)--(\x,\h+.36);
+    \foreach \x/\lab in {1.65/y,4.95/z,8.25/x}
+      \node at (\x,\h) {$p\to\lab$};
+  }
+  \foreach \x/\y/\name in {0/3.3/{\{y\}},3.3/9.9/{C=B\cup\{z\}}}{
+    \draw[decorate,decoration={brace,amplitude=3pt},Teal] (\x+.04,2.3)--node[above=3pt] {$\name$} (\y-.04,2.3);
+  }
+  \foreach \x/\y/\name in {0/3.3/{\{y\}},3.3/6.6/{A=\{z\}},6.6/9.9/{D=B}}{
+    \draw[decorate,decoration={brace,amplitude=3pt},Teal] (\x+.04,.44)--node[above=3pt] {$\name$} (\y-.04,.44);
+  }
+\end{tikzpicture}
+\end{center}
+扫描 $A$ 的入边时，顺便记录前驱是否还有边通向 $D$。例如 $p\to x$ 仍指向 $D$。\par
+\vspace{1.8mm}
+块到星座的转移也按区间存放，第二次细化时\emphtext{按需取边}，避免先遍历整个大侧。
+\talk{二}{14:05--15:15}{
+  现在回到实现。若每次切出一个小目标还得遍历另一侧的所有入边，前面的节省就消失了。看 $p$ 的出边。原来 $z$ 和 $x$ 同属一个星座，所以两条边存放在同一个区间。切出 $z$ 时，把相应的边放到区间边界，剩余区间非空，就知道 $p$ 还有一条通往 $D$ 的边。\par
+  论文分别按终点、按起点和目标星座、按源块和目标星座组织同一批转移。区间之间靠指针关联。第二次细化时，只需要把相应区间交给红色协程，边搜索边取。若蓝色较小，红色协程就可能在整个区间读完前停下。
+}{图中 $B=\{u,p,q,x\}$。同一批边有三种索引，只维护非空区间，空间仍为线性。}
+{论文算法 2、第 5.1–5.2 节与第 6 节，页 13:11–17、13:22–28。《Stuttering Equivalence》“数据结构”。}
+\end{frame}
+
+% 16
+\begin{frame}{两次使用减半原则，为何只有一个 $\log n$？}
+\refs{定理 4.4，第 5–6 节\qquad 沿用第 2 节假设 $n=O(m)$}
+记 $w(s)=1+\deg^-(s)+\deg^+(s)$，则 $\sum_{s\in S}w(s)=n+2m$。
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{计入状态 $s$ 的工作} & \textbf{全程最多发生} & \textbf{每次开销}\\
+\midrule
+移入较小星座 & $\lfloor\log_2 n\rfloor$ 次 & $O(w(s))$\\
+移入较小子块 & $\lfloor\log_2 n\rfloor$ 次 & $O(w(s))$\\
+成为新底状态 & $1$ 次 & $O(w(s)\log n)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+星座和块的大小各自单调不增。两类移动都在\emphtext{整个算法中}计数，开销相加。
+\[
+  T=O\Bigl(\sum_{s\in S} w(s)\log n\Bigr)
+   =O\bigl((n+2m)\log n\bigr)
+   ={\color{Teal}O(m\log n)}.
+\]
+\talk{二}{15:15--16:45}{
+  我们固定一个状态，分别记录它所在星座和所在块的大小。每次进入新星座，大小至少减半，发生 $k$ 次后，大小至多是 $n/2^k$，又至少为一。因此最多发生对数次。移入新块时也有完全相同的论证。星座变化不会让块变大，所以第二个计数不会重新开始，两项开销相加。\par
+  最后一行还要单独解释。惰性边只会减少，一个状态至多成为一次新底状态。算法按序检查目标，出边指针只向前移动，仍在待查集合里的目标不重复登记。如果只有非底状态通向某个目标，恢复稳定时就会出现能直达它的新底状态，可以把本次登记计入那个状态的出边。每次有序集合操作至多花对数时间。\par
+  最后，每条边在总权重里出现两次。在论文的规模假设下，总时间为 $O(m\log n)$，空间仍为 $O(m)$。
+}{若时间紧，保留两种减半计数相加、新底状态至多出现一次，以及最后的求和。}
+{论文定理 4.4，页 13:11，第 5.3 节，页 13:19–20，第 6 节。《Stuttering Equivalence》“复杂度证明”。}
+\end{frame}
+
+% 17
+\begin{frame}{分支双模拟实验中的时间与内存开销}
+\refs{定理 7.4，第 8 节表 I（节选，10 次运行的均值）}
+LTS 嵌入后至多有 $n+m$ 个状态和 $2m$ 条边。原论文给出的时间上界为
+\[
+  O(m\log(n+m)),\qquad\text{若动作集固定，则为 }O(m\log n).
+\]
+\begin{center}
+\small
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{运行时间（秒）} & \multicolumn{2}{c}{内存（MB）}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{LTS 模型} & GV & GJKW & GV & GJKW\\
+\midrule
+vasy\_720\_390 & \textbf{0.25} & 0.50 & 109 & 190\\
+lift6-final & 59 & \textbf{51} & 3,300 & 7,250\\
+1394-fin3 & 68,000 & \textbf{1,000} & 44,050 & 60,235\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small 在 1394-fin3 上，新算法（GJKW）用时约为基本算法（GV）的 $1/68$，但占用更多内存。}
+\talk{二}{16:45--18:00}{
+  最后回到分支双模拟。可见动作引入中间状态，所以要把嵌入后的规模代入。由于 $m\le |\mathrm{Act}|n^2$，一般上界也可以写作 $O(m(\log n+\log|\mathrm{Act}|))$。动作集固定时，就只剩 $O(m\log n)$。\par
+  表中摘取论文的三组实验。时间包含嵌入和强连通分量处理，不含读写文件。在 1394-fin3 上，基本算法用了六万八千秒，新算法用了一千秒。不过内存从约四万四千 MB 增至六万 MB。第一行则是旧算法更快的例子，说明运行时间还受到具体模型和维护索引的成本影响。\par
+  回到开头的问题，$u$ 和 $p$ 可以合并，$p$ 和 $q$ 要分开。两种算法得到同一划分。论文的改进在于利用已有的稳定性，只处理小的一侧，并在出现新底状态时局部复查。谢谢大家。
+}{18:00 结束。若需要压缩时长，只讲最后一行实验，并指出内存代价。}
+{论文定理 7.4 与第 8 节，页 13:29–32，表 I。GV 为 Groote 和 Vaandrager 的算法，GJKW 为本文算法。}
+\end{frame}
