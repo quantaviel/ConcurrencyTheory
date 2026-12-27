@@ -1,8 +1,68 @@
 % 第二位讲者，08:30 至 18:00
-\section{\parttwo}
+\section{\texorpdfstring{$O(m\log n)$ 算法}{O(m log n) 算法}}
 % 10
+\begingroup
+\setbeamercolor{background canvas}{bg=cprimary}
+\setbeamercolor{page number in head/foot}{fg=white,bg=cprimary}
+\setbeamercolor{current page}{fg=white}
+\setbeamertemplate{background}{%
+  \vbox to \paperheight{\vskip.3cm\vfil
+    \hbox to \paperwidth{\hfil
+      \resizebox{8.5cm}{!}{\sjtubadge[white!14!cprimary]}\hskip-2.2cm}%
+    \vfil}}
+\begin{frame}[c]
+  \color{white}
+  \vspace*{6mm}
+  {\large\bfseries 第二部分\par}
+  \vspace{6mm}
+  {\fontsize{25}{31}\selectfont\bfseries $O(m\log n)$ 算法\par}
+  \vspace{7mm}
+  \talk{二}{08:30--08:45}{
+    不必。分出 $x$ 后，$p$ 仍能直达 $y$，而 $q$ 要经过块外的 $x$。哪些结论还能沿用？先看算法如何用星座记录已经检查过的目标。
+  }{接住上一位讲者的问题。说到“星座”时翻到第 11 页。}
+  {论文第 3–4 节，算法 1、2 与不变量 4.1。《Stuttering Equivalence》“Constellations”和“新的底状态”。}
+\end{frame}
+\endgroup
+
+\begin{frame}{星座}
+\begin{definition}[星座]
+  在块划分 $\Part$ 之上维护粗划分 $\Cons$。每个\emphtext{星座}都是一个或多个块的并。
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[anchor=west,font=\small] at (0,1.86) {初始星座};
+  \node[anchor=west,font=\small] at (0,.16) {分出 $\{y\}$ 后};
+  \foreach \h in {1.86,.16} {
+    \foreach \x/\name in {3.35/y,5.02/z,6.87/u,8.1/p,9.33/q,10.56/x}
+      \node[font=\large] at (\x,\h) {$\name$};
+    \draw[Muted,line width=.65pt] (5.86,\h-.33)--(5.86,\h+.33);
+  }
+  \draw[Muted,line width=.65pt] (4.13,1.53)--(4.13,2.19);
+  \draw[Teal,line width=.95pt] (2.6,2.38) rectangle (11.42,1.34);
+  \draw[Teal,line width=.95pt] (2.6,.68) rectangle (4.01,-.36);
+  \draw[Teal,line width=.95pt] (4.25,.68) rectangle (11.42,-.36);
+  \node[anchor=west,Teal] at (11.68,1.86) {$S$};
+  \node[anchor=west,Teal] at (11.68,.16) {$S\setminus\{y\}$};
+  \node[font=\footnotesize,text=Muted] at (8.7,1.0) {$B=\{u,p,q,x\}$};
+\end{tikzpicture}
+\end{center}
+如果一个星座只由一个块构成，那么这样的星座称为\emphtext{平凡的}（trival），否则为\emphtext{非平凡}（nontrivial）。
+\end{frame}
+
+\begin{frame}{不变量}
+  \begin{block}{不变量}
+    当前划分 $\Part$ 中每个块对 $\Cons$ 中每个星座都稳定。
+  \end{block}
+  \begin{itemize}
+    \item 整个算法保持了该性质始终成立。
+    \item 当每个星座都只含一个块时，$\Part=\Cons$，算法就得到了稳定划分。
+  \end{itemize}
+  
+\end{frame}
+
+% 11
 \begin{frame}{用星座记录已经检查过的目标集合}
-\refs{不变量 4.1，定理 4.2，算法 2}
 在块划分 $\Part$ 之上维护粗划分 $\Cons$。每个\emphtext{星座}都是一个或多个块的并。
 \par\vspace{2mm}
 \begin{center}
@@ -26,17 +86,55 @@
 \emphtext{不变量}\quad 每轮结束时，$\Part$ 中每个块对 $\Cons$ 中每个星座都稳定。\par
 \vspace{2mm}
 当每个星座都只含一个块时，$\Part=\Cons$，算法就得到了稳定划分。
-\talk{二}{08:30--09:40}{
-  上一位讲者问，能不能把之前的检查利用起来？论文借用了 Paige 和 Tarjan 的思路，在细划分上再维护一层粗划分，其中的每个集合称为星座。图里细竖线区分块，绿色外框表示星座。最开始所有状态都在同一个星座里，每个状态走零步就能到达，所以不变量自动成立。\par
+\talk{二}{08:45--09:40}{
+  论文沿用 Paige 和 Tarjan 的思路，在细划分之上再维护一层粗划分。图中细竖线区分块，绿色外框表示星座。最初只有一个星座，每个状态走零步就能到达，所以不变量自动成立。\par
   把 $y$ 单独拿出来。右边的四个同标签状态都能按规则到达 $y$，特别是 $q$ 此时还可以借道 $x$。它们又都属于剩余的星座，因此细划分暂时不用改变。\par
   每轮星座数加一，至多有 $n$ 个星座。如果每个星座最终只含一个块，那么对所有星座稳定就是对所有块稳定，前半场的正确性论证可以直接复用。
-}{交接后先指绿色外框，再指内部的三个块。第一轮只改变星座。}
+}{先指绿色外框，再指内部的三个块。第一轮只改变星座。}
 {论文第 4 节，不变量 4.1、定理 4.2，页 13:8–9。《Stuttering Equivalence》“Constellations”。}
 \end{frame}
 
-% 11
+\begin{frame}{基本思想}
+  借用 Paige-Tarjan 算法的思想，每次从一个非平凡的星座中选择大小不超过一半的块 $SpB$，将该星座 $\Cons$ 分为 $SpB$ 和 $\Cons\setminus SpB$，然后只检查 $SpB$ 对整个 $\Part$ 的影响。但是为了维护不变量，除了考虑 $SpB$ 之外，还需要考虑 $\Cons\setminus SpB$ 的影响。
+  \begin{columns}[onlytextwidth,c]
+\begin{column}{.45\textwidth}
+\centering
+\begin{tikzpicture}
+  \draw[zone,draw=Muted,fill=Soft] (-.77,-.69) rectangle (.77,2.89);
+  \node[redstate] (s) at (0,1.95) {$s$};
+  \node[redstate] (t) at (0,0) {$t$};
+  \node[above=1pt of s,text=Muted,font=\small] {$B_1$};
+  \node[state,rounded corners=1mm,rectangle,minimum width=1.35cm] (a) at (4,0) {$A$};
+  \node[state,rounded corners=1mm,rectangle,minimum width=1.35cm] (d) at (4,1.95) {$D$};
+  \draw[stepedge,Warm] (s)--(a);
+  \draw[stepedge,Warm] (t)--(a);
+  \draw[stepedge] (s)--(d);
+\end{tikzpicture}
+\par{\small $s,t$ 都能到 $A$，只有 $s$ 能到 $D$。}
+\end{column}
+
+\begin{column}{.512\textwidth}
+  \begin{itemize}
+    \item 设 $A=SpB$，$D=\Cons\setminus SpB$。
+    \item 使用 $A$ 对其他块进行检查，根据 $O(mn)$ 的算法，可以在 $O(|A|)$ 的时间内分离。
+    \item 不妨假设块 $B$ 被 $A$ 分成了 $B_1=\operatorname{split}(B,A)$ 和 $B_2=\operatorname{cosplit}(B,A)$，那么 $B_2$ 在 $D$ 下一定是稳定的，只需要额外考虑 $B_1$ 在 $D$ 下的分离。
+  \end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{红蓝协程}
+  如果根据原算法，对 $D$ 进行扫描一遍，然后找出 $B_1$ 下的分离，时间复杂度是不够的。因此需要一种算法，其复杂度不依赖原始星座大小。
+  \begin{itemize}
+    \item 将能够到达 $A$ 的点设置为初始的\emphtext{红色}，点 $x$ 是红色当且仅当 $\exists y, x\rightarrow^* y$ 同时 $y$ 是红色。
+    \item 将不能到达 $A$ 的\emphtext{底节点}设置为初始的\emphtext{蓝色}，点 $x$ 是蓝色当且仅当 $\forall x\rightarrow y$，$y$ 是蓝色，并且 $x\not\rightarrow A$。
+  \end{itemize}
+  对上述两种初始节点，分别根据逆序拓扑序进行\emphtext{交替}寻找，如果一方寻找的点数大于等于 $B_1/2$，那么停止这一方。设最终找到的集合分别为红色 $R$，蓝色 $U$，则复杂度为 $O(\min\{|R|,|U|\})$。
+\end{frame}
+
+% 12
 \begin{frame}{分出小块 $A$ 后，为何还要检查余集 $D$？}
-\refs{算法 2，第 2.5、2.10–2.28 行，第 5.1 节}
 每轮从含多个块的星座 $C$ 中取一个块 $A$，使 $|A|\le |C|/2$。令 $D=C\setminus A$。\par
 \vspace{2mm}
 标记 $A$ 及其直接前驱，只处理含标记的块。对每个这样的块 $B$，先按 $A$ 细化。\par
@@ -72,9 +170,27 @@
 {论文算法 2，页 13:11，第 5.1 节，页 13:12–13。《Stuttering Equivalence》“Constellations”末尾两状态例。}
 \end{frame}
 
-% 12
+\begin{frame}{红蓝协程}
+  设源块与目标不相交。若源块包含在目标中，所有状态都能零步到达。\par
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.55\textwidth}
+  \sixstates{3}
+\end{column}
+\begin{column}{.435\textwidth}
+  \topic{\textcolor{Warm}{红色表示能到达目标}}
+  从直达目标的状态开始。只要有一个惰性后继是红色，就把前驱染红。\par
+  \vspace{3mm}
+  \topic{\textcolor{Cool}{蓝色表示不能到达目标}}
+  从无法直达目标的底状态开始。若前驱无法直达目标，且惰性后继全蓝，就把它染蓝。
+\end{column}
+\end{columns}
+两个协程按\emphtext{工作量}轮换。某侧超过半数就暂停它，找全较小侧后只移动这一侧。\par
+\vspace{1mm}
+本例以 $\{z\}$ 为目标，$\color{Warm}R=\{u,p,q\}$，$\color{Cool}U=\{x\}$。只需把 $x$ 移到新块。
+\end{frame}
+
+% 13
 \begin{frame}{红蓝搜索交替进行，只需找全较小的一侧}
-\refs{算法 3，第 5.2 节\qquad 例图据《Stuttering Equivalence》}
 以下设源块与目标不相交。若源块包含在目标中，所有状态都能零步到达。\par
 \begin{columns}[onlytextwidth,c]
 \begin{column}{.55\textwidth}
@@ -88,9 +204,8 @@
   从无法直达目标的底状态开始。若前驱无法直达目标，且惰性后继全蓝，就把它染蓝。
 \end{column}
 \end{columns}
-\vspace{1mm}
 两个协程按\emphtext{工作量}轮换。某侧超过半数就暂停它，找全较小侧后只移动这一侧。\par
-\vspace{1.6mm}
+\vspace{1mm}
 本例以 $\{z\}$ 为目标，$\color{Warm}R=\{u,p,q\}$，$\color{Cool}U=\{x\}$。只需把 $x$ 移到新块。
 \talk{二}{10:45--12:00}{
   第二个问题是，分裂时怎么知道哪边较小？如果先搜完整个块再比较，已经付出了全块扫描的代价。现在从剩下的星座里分出 $z$。论文交替做两种搜索。红色从直达目标的状态沿惰性入边反向传播，一个红色后继就足够了。\par
@@ -100,9 +215,63 @@
 {论文算法 3，页 13:14–17，尤其第 3.4、3.18–3.29 行。《Stuttering Equivalence》“块的细化（Refine）”。}
 \end{frame}
 
-% 13
+\section{新底状态与复查}
+
+\begin{frame}{新底状态}
+  目前检查了新分出的两个星座对其余块的影响，但不变性需要当前 $\Part$ 对所有星座都要稳定。其余星座有可能对新的块不稳定。
+
+  先分出星座 $\{y\}$，再分出 $\{z\}$。此时，原来的惰性边 $p\to x$ 和 $q\to x$ 都跨出了红块。\par
+  \begin{columns}[onlytextwidth,c]
+  \begin{column}{.55\textwidth}
+    \sixstates{4}
+  \end{column}
+  \begin{column}{.435\textwidth}
+    \topic{分裂前}
+    $x$ 是唯一底状态。$q$ 可以沿 $q\to x\to y$ 到达目标 $\{y\}$。\par
+    \vspace{3mm}
+    \topic{分裂后}
+    $p,q$ 都成为红块的新底状态。只有 $p$ 能直达 $y$，$q$ 不能再借道 $x$。
+  \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{新底状态}
+  出现的原因：使用 $D$ 进行分裂后产生了新的底状态。
+  \begin{block}{引理}
+    若子块没有产生新底状态，它就继承原块对旧星座的稳定性。
+  \end{block}
+  只有红色状态才有可能产生新底状态，因此接下来只在这些状态中讨论。新底状态可以维护惰性出度 $out_\tau(s)$，在红蓝协程后，检查少的那一部分的节点：
+  \begin{itemize}
+    \item 蓝色节点少：检查每一个节点的所有入边，如果入点不在蓝色中，那么将对应节点惰性出度减一，如果为零，那么对应入点就是一个新底节点；
+    \item 红色节点少：检查每一个节点的所有出边，如果出点不在红色中，那么将对应节点惰性出度减一，如果为零，那么当前点就是一个新底节点；
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{新底状态}
+  根据新旧底状态，区分这些状态：
+  \begin{itemize}
+    \item 将旧底状态设置为初始红色
+    \item 将新底状态设置为初始蓝色
+  \end{itemize}
+  在这样的初始下，运行红蓝协程，得到红色部分 $H$ 和蓝色部分 $K$。其中对于其余星座，$H$ 不会进行仍和变化（引理），只需要检查 $K$。根据引理5.4，这次操作不会引入新的底状态。
+  \begin{lemma}[5.4]
+    Let $X=\operatorname{split}(R,U)$ and $Y=\operatorname{cosplit}(R,U)$. Starting with the old bottom states in red and the new bottom states in blue gives
+    $
+    H=Y\cup\operatorname{split}(X,Y),
+    K=\operatorname{cosplit}(X,Y).
+    $\\
+    No additional bottom states are introduced by this refinement.
+  \end{lemma}
+\end{frame}
+
+\begin{frame}{新底状态}
+  分出 $H$ 和 $K$ 后，将 $K$ 中\emphtext{所有节点}的到其他星座的出边进行记录，使用平衡树维护去重后的结果。
+  那之后，按照顺序从平衡树中取出星座，检查指向这个星座的状态，进行分离。如果这个过程中产生了新的底状态，那么对于新底状态的集合，进行回溯，使用之前检查过的星座再进行检查。
+\end{frame}
+
+
+% 14
 \begin{frame}{新底状态可能破坏对旧星座的稳定性}
-\refs{图 1，引理 4.3\qquad 例图据《Stuttering Equivalence》}
 先分出星座 $\{y\}$，再分出 $\{z\}$。此时，原来的惰性边 $p\to x$ 和 $q\to x$ 都跨出了红块。\par
 \begin{columns}[onlytextwidth,c]
 \begin{column}{.55\textwidth}
@@ -125,9 +294,8 @@
 {论文图 1、引理 4.3，页 13:10。《Stuttering Equivalence》“新的底状态”六状态例。}
 \end{frame}
 
-% 14
+% 15
 \begin{frame}{哪些状态需要重新检查？}
-\refs{引理 4.3、5.4，算法 4，第 5.3 节}
 \emphtext{引理 4.3}\quad 若子块没有产生新底状态，它就继承原块对旧星座的稳定性。\par
 \vspace{5mm}
 \trow{分离新旧底状态}{在红块 $R$ 中，把仍能沿惰性边到达旧底状态的点归入 $H$。只有 $K=R\setminus H$ 需要复查旧星座。}{4mm}
@@ -142,9 +310,18 @@
 {论文引理 4.3、5.4 和算法 4，页 13:10、13:18–21。《Stuttering Equivalence》“对新底状态的处理”。}
 \end{frame}
 
-% 15
+\section{数据结构与复杂度}
+\begin{frame}{数据结构}
+  为了能够高效的找出对应的边，同时维护三个转移数组：
+  \begin{itemize}
+    \item \verb|in| 目标状态
+    \item \verb|out| 源状态、目标星座
+    \item \verb|B_to_C| 源块、目标星座
+  \end{itemize}
+\end{frame}
+
+% 16
 \begin{frame}{如何避免扫描大星座 $D$ 的全部入边？}
-\refs{算法 2，第 2.14–2.18、2.26 行，第 6.1–6.4 节}
 把 $p$ 的三条出边按目标星座分组。分出 $A=\{z\}$ 时，更新对应的区间。
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
@@ -173,9 +350,9 @@
 {论文算法 2、第 5.1–5.2 节与第 6 节，页 13:11–17、13:22–28。《Stuttering Equivalence》“数据结构”。}
 \end{frame}
 
-% 16
+\section{复杂度与实验}
+% 17
 \begin{frame}{两次使用减半原则，为何只有一个 $\log n$？}
-\refs{定理 4.4，第 5–6 节\qquad 沿用第 2 节假设 $n=O(m)$}
 记 $w(s)=1+\deg^-(s)+\deg^+(s)$，则 $\sum_{s\in S}w(s)=n+2m$。
 \begin{center}
 \begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
@@ -192,7 +369,7 @@
 \[
   T=O\Bigl(\sum_{s\in S} w(s)\log n\Bigr)
    =O\bigl((n+2m)\log n\bigr)
-   ={\color{Teal}O(m\log n)}.
+   ={\color{Teal}O(m\log n)}\qquad (n=O(m)).
 \]
 \talk{二}{15:15--16:45}{
   我们固定一个状态，分别记录它所在星座和所在块的大小。每次进入新星座，大小至少减半，发生 $k$ 次后，大小至多是 $n/2^k$，又至少为一。因此最多发生对数次。移入新块时也有完全相同的论证。星座变化不会让块变大，所以第二个计数不会重新开始，两项开销相加。\par
@@ -202,9 +379,8 @@
 {论文定理 4.4，页 13:11，第 5.3 节，页 13:19–20，第 6 节。《Stuttering Equivalence》“复杂度证明”。}
 \end{frame}
 
-% 17
+% 18
 \begin{frame}{分支双模拟实验中的时间与内存开销}
-\refs{定理 7.4，第 8 节表 I（节选，10 次运行的均值）}
 LTS 嵌入后至多有 $n+m$ 个状态和 $2m$ 条边。原论文给出的时间上界为
 \[
   O(m\log(n+m)),\qquad\text{若动作集固定，则为 }O(m\log n).
@@ -229,5 +405,5 @@ lift6-final & 59 & \textbf{51} & 3,300 & 7,250\\
   表中摘取论文的三组实验。时间包含嵌入和强连通分量处理，不含读写文件。在 1394-fin3 上，基本算法用了六万八千秒，新算法用了一千秒。不过内存从约四万四千 MB 增至六万 MB。第一行则是旧算法更快的例子，说明运行时间还受到具体模型和维护索引的成本影响。\par
   回到开头的问题，$u$ 和 $p$ 可以合并，$p$ 和 $q$ 要分开。两种算法得到同一划分。论文的改进在于利用已有的稳定性，只处理小的一侧，并在出现新底状态时局部复查。谢谢大家。
 }{18:00 结束。若需要压缩时长，只讲最后一行实验，并指出内存代价。}
-{论文定理 7.4 与第 8 节，页 13:29–32，表 I。GV 为 Groote 和 Vaandrager 的算法，GJKW 为本文算法。}
+{论文定理 7.4 与第 8 节，页 13:29–32，表 I（10 次运行的均值）。GV 为 Groote 和 Vaandrager 的算法，GJKW 为本文算法。}
 \end{frame}

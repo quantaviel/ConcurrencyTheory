@@ -3,7 +3,9 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,booktabs,tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
-\usetheme[maxplus,default,red]{sjtubeamer}
+% One row of mini frames per section, without a separate subsection bar.
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme[maxplus,miniframes,red]{sjtubeamer}
 \setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
 \definecolor{Navy}{HTML}{102E49}
 \definecolor{Ink}{HTML}{152F43}
@@ -15,19 +17,24 @@
 \definecolor{Soft}{HTML}{EBF2F5}
 \definecolor{Gold}{HTML}{946011}
 \setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{section in head/foot}{bg=cprimary!55!black,fg=white}
+\setbeamerfont{section in head/foot}{size=\fontsize{8}{9.5}}
+\setbeamertemplate{section in head/foot shaded}[default][62]
+\setbeamertemplate{mini frame in other section}[default][62]
+\setbeamercolor{frametitle}{bg=cprimary,fg=white}
 \setbeamerfont{frametitle}{size=\fontsize{15.0}{18},series=\bfseries}
+\AtBeginDocument{\setbeamertemplate{frametitle}[sjtubeamer][leftskip=.05cm,sep=.25cm]}
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=9mm,text margin right=9mm}
 \setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.42}
 \setlength{\tabcolsep}{5pt}
-\newcommand{\refs}[1]{\gdef\papercite{#1}\color{Ink}}
-\def\papercite{}
+\setbeamercolor{page number in head/foot}{fg=Muted,bg=white}
+\setbeamercolor{current page}{fg=cprimary}
 \setbeamertemplate{footline}{%
-  \begin{beamercolorbox}[wd=\paperwidth,ht=4mm,dp=3mm,leftskip=9mm,rightskip=9mm]{normal text}%
-    \color{Muted}\mdseries\fontsize{7.3}{9}\selectfont
-    Groote et al. (2017)\enspace\papercite\hfill
-    {\color{cprimary}\insertsectionhead}\hspace{5mm}{\color{cprimary}\bfseries\insertframenumber}\enspace/\enspace\inserttotalframenumber
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3mm,dp=2.5mm,rightskip=9mm]{page number in head/foot}%
+    \hfill\mdseries\fontsize{8}{9}\selectfont
+    {\usebeamercolor[fg]{current page}\bfseries\insertframenumber}\enspace/\enspace\inserttotalframenumber
   \end{beamercolorbox}}
 \newcommand{\emphtext}[1]{{\bfseries\color{cprimary}#1}}
 \newcommand{\topic}[1]{\par{\bfseries\color{Navy}#1}\par\vspace{1.2mm}}
@@ -35,14 +42,14 @@
 \newcommand{\spb}{\operatorname{split}}
 \newcommand{\Part}{\mathcal P}
 \newcommand{\Cons}{\mathcal C}
-\newcommand{\partone}{\texorpdfstring{I\enspace 基本概念与 $O(mn)$ 算法}{I  基本概念与 O(mn) 算法}}
-\newcommand{\parttwo}{\texorpdfstring{II\enspace $O(m\log n)$ 算法}{II  O(m log n) 算法}}
 \newcommand{\trow}[3]{\par\noindent\begin{minipage}[t]{.23\linewidth}\color{cprimary}\bfseries #1\end{minipage}%
   \begin{minipage}[t]{.765\linewidth}#2\end{minipage}\par\vspace{#3}}
 % The second PDF contains the slide above its native Beamer notes.
 \ifdefined\SpeakerEdition
   \hypersetup{draft}
   \setbeameroption{show notes on second screen=bottom}
+  % Reset the slide text colour inside each logical page of the two-page layout.
+  \AtBeginEnvironment{beamer@framepauses}{\usebeamercolor[fg]{normal text}}
   % Clip the SJTU cover at the bottom of the projected slide.
   \pgfpageslogicalpageoptions{1}{border code=\pgfusepath{clip}}
 \else

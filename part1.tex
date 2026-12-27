@@ -1,5 +1,4 @@
 % 第一位讲者，00:00 至 08:30
-\section{\partone}
 \begin{frame}[plain,c]
   \titlepage
   \talk{一}{00:00--00:20}{
@@ -7,9 +6,9 @@
   }{第 9 页结束时交接。两人合计约 18 分钟，另留 2 分钟机动。}
   {Groote, Jansen, Keiren \& Wijs. An $O(m\log n)$ Algorithm for Computing Stuttering Equivalence and Branching Bisimulation. ACM TOCL 18(2), 2017. \href{https://doi.org/10.1145/3060140}{DOI 10.1145/3060140}。}
 \end{frame}
+\section{基本概念}
 % 2
 \begin{frame}{标签相同的状态，哪些可以合并？}
-\refs{定义 2.1\qquad 例图据《Stuttering Equivalence》}
 \begin{columns}[onlytextwidth,c]
   \begin{column}{.553\textwidth}
     \sixstates{0}
@@ -34,7 +33,6 @@
 
 % 3
 \begin{frame}{匹配路径上的中间状态必须保留原来的选择}
-\refs{定义 2.2\qquad 例图据《Stuttering Equivalence》}
 设 $R$ 对称。每当 $sRt$，要求 $L(s)=L(t)$，且每一步 $s\to s'$ 都有匹配路径
 \[
   t=t_0\to\cdots\to t_k,\qquad
@@ -74,7 +72,6 @@
 
 % 4
 \begin{frame}{如何区分能否无限停留在同一标签上？}
-\refs{定义 2.3，第 3 节\qquad 例图据《Stuttering Equivalence》}
 \begin{columns}[onlytextwidth,c]
   \begin{column}{.43\textwidth}
   \centering
@@ -115,7 +112,6 @@
 
 % 5
 \begin{frame}{分支双模拟也可以化为 dbs 等价}
-\refs{定义 7.1–7.3，定理 7.4}
 标号转移系统（LTS）用 $\tau$ 表示内部动作。对称关系 $R$ 是\emphtext{分支双模拟}，当且仅当对每个 $sRt$ 和每步 $s\xrightarrow{a}s'$，下列条件至少有一个成立。
 \vspace{3mm}
 \[
@@ -143,9 +139,9 @@ $s\xrightarrow{a}t,\quad a\neq\tau$ & $s[\bot]\longrightarrow {\color{Teal}\lang
 {论文第 7 节，页 13:28–29。《Stuttering Equivalence》“Branching Bisimulation”和“从 LTS 到 Kripke Structure”。}
 \end{frame}
 
+\section{\texorpdfstring{$O(mn)$ 基本算法}{O(mn) 基本算法}}
 % 6
 \begin{frame}{用块内可达性判断是否需要分裂}
-\refs{第 3 节，页 13:6–7}
 \topic{初始划分 $\Part_0$}
 将标签相同的状态放入同一个块。块内的边称为\emphtext{惰性边}。收缩各块内部的强连通分量并删除自环后，每个块的内部都是有向无环图。\par
 \vspace{4.5mm}
@@ -168,7 +164,6 @@ $s\xrightarrow{a}t,\quad a\neq\tau$ & $s[\bot]\longrightarrow {\color{Teal}\lang
 
 % 7
 \begin{frame}{底状态能直接检出不稳定的块}
-\refs{引理 3.2，算法 1\qquad 例图据《Stuttering Equivalence》}
 \emphtext{底状态}没有惰性出边。块内无环，因此每个状态都能沿惰性边到达底状态。\par
 \vspace{1mm}
 \begin{columns}[onlytextwidth,c]
@@ -194,7 +189,6 @@ $s\xrightarrow{a}t,\quad a\neq\tau$ & $s[\bot]\longrightarrow {\color{Teal}\lang
 
 % 8
 \begin{frame}{第二次分裂把 $p$ 和 $q$ 区分开}
-\refs{算法 1，引理 3.1\qquad 例图据《Stuttering Equivalence》}
 \begin{columns}[onlytextwidth,c]
 \begin{column}{.55\textwidth}
   \sixstates{2}
@@ -220,18 +214,17 @@ $s\xrightarrow{a}t,\quad a\neq\tau$ & $s[\bot]\longrightarrow {\color{Teal}\lang
 
 % 9
 \begin{frame}{基本算法的时间上界为何是 $O(mn)$？}
-\refs{算法 1，引理 3.1–3.2\qquad 沿用第 2 节假设 $n=O(m)$}
 \trow{寻找分裂器}{按目标块扫描入边，仅检查这些边来自的其他块。每个底状态对同一目标只计一次。每轮共 $O(n+m)$。}{3.5mm}
 \trow{执行细化}{选定分裂器后，在所有受影响的块内反向搜索并分块。这些块互不相交，总计 $O(n+m)$。}{3.5mm}
 \trow{重复至稳定}{每次成功细化至少多出一个块，最多细化 $n-|\Part_0|$ 次，最后再检查一次。}{1mm}
 \[
-  T=O\bigl((n-|\Part_0|+1)(n+m)\bigr)={\color{Teal}O(mn)}.
+  T=O\bigl((n-|\Part_0|+1)(n+m)\bigr)={\color{Teal}O(mn)}\qquad (n=O(m)).
 \]
 \centering 即使只分出一个状态，下一轮也可能重新检查整张图。
 \talk{一}{07:35--08:30}{
   算法只需枚举单个目标块，因为到达块的并集，就意味着到达其中某一个块。寻找分裂器的过程中，每个候选只检查自己的入边，同一底状态对同一目标只记一次。找到分裂器后才做反向搜索。所以每轮开销是线性的。\par
   从初始块数到最多 $n$ 个块，只能成功细化线性次。按论文的假设，状态数至多是边数的常数倍，于是时间上界是 $O(mn)$，空间是 $O(m)$。\par
-  如果只分出了一个状态，下一轮还需要从头扫一遍吗？下面请我的搭档介绍论文怎样避免这些重复工作。
-}{08:30 交接。第二位讲者从第 10 页开始。}
+  回到刚才的例子。第一轮只分出了一个 $x$，下一轮还需要把整张图再扫一遍吗？
+}{问完后切到第 10 页，停顿一下，08:30 交给第二位讲者。}
 {论文第 2–3 节，页 13:5–8。《Stuttering Equivalence》“Basic Partition Refinement”和“复杂度证明”。}
 \end{frame}
