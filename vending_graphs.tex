@@ -1,0 +1,358 @@
+% 饮料机示例与稳定性示意的 TikZ 图形定义
+\tikzset{
+  vstate/.style={draw=Navy,fill=white,text=Navy,line width=1pt,circle,minimum size=7.8mm,
+                 inner sep=0pt,font=\normalsize\bfseries},
+  vteal/.style={vstate,draw=Teal,fill=Teal!8,text=Teal},
+  vtealfill/.style={vstate,draw=Teal,fill=Teal,text=white},
+  vwarm/.style={vstate,draw=Warm,fill=Warm!9,text=Warm},
+  vcool/.style={vstate,draw=Cool,fill=Cool!9,text=Cool},
+  vgold/.style={vstate,draw=Gold,fill=Gold!9,text=Gold},
+  vbot/.style={vstate,draw=Navy,fill=Soft,text=Navy,double,double distance=1.4pt},
+  vedge/.style={-{Stealth[length=2.1mm,width=1.6mm]},line width=.86pt,draw=Ink,shorten >=1pt,shorten <=1pt},
+  vzone/.style={rounded corners=2.6mm,line width=.75pt},
+  vlab/.style={font=\scriptsize,text=Muted},
+  vact/.style={font=\scriptsize,fill=white,inner sep=1pt}
+}
+
+% 1. 机器 A 与机器 B（LTS）
+\newcommand{\vendingAB}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.84,transform shape]
+  % 机器 A
+  \node[font=\small\bfseries,text=Navy] at (1.35,3.25) {机器 $A$（顾客点单）};
+  \node[vteal] (A) at (0.2,1.35) {$A$};
+  \node[vstate] (Z1) at (2.7,2.2) {$Z$};
+  \node[vstate] (Z2) at (2.7,0.5) {$Z$};
+  \draw[vedge] (A) -- node[above,sloped,font=\scriptsize] {咖啡} (Z1);
+  \draw[vedge] (A) -- node[below,sloped,font=\scriptsize] {茶} (Z2);
+
+  % 分隔线
+  \draw[Muted!50,densely dashed] (4.05,-0.15) -- (4.05,3.4);
+
+  % 机器 B
+  \node[font=\small\bfseries,text=Navy] at (7.3,3.25) {机器 $B$（内部先决定）};
+  \node[vwarm] (B) at (5.0,1.35) {$B$};
+  \node[vstate] (K) at (7.2,2.2) {$K$};
+  \node[vstate] (T) at (7.2,0.5) {$T$};
+  \node[vstate] (Z3) at (9.6,2.2) {$Z$};
+  \node[vstate] (Z4) at (9.6,0.5) {$Z$};
+  \draw[vedge,Warm] (B) -- node[above,sloped,font=\scriptsize,text=Warm] {$\tau$} (K);
+  \draw[vedge,Warm] (B) -- node[below,sloped,font=\scriptsize,text=Warm] {$\tau$} (T);
+  \draw[vedge] (K) -- node[above,font=\scriptsize] {咖啡} (Z3);
+  \draw[vedge] (T) -- node[below,font=\scriptsize] {茶} (Z4);
+  \node[vlab,above=1pt of K] {仅咖啡};
+  \node[vlab,below=1pt of T] {仅茶};
+\end{tikzpicture}}
+
+% 2. LTS 到 Kripke 结构的转换示意
+\newcommand{\ltsToKripke}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.84,transform shape]
+  \node[font=\small\bfseries,text=Navy] at (1.5,2.75) {LTS（动作在边上）};
+  \node[font=\small\bfseries,text=Navy] at (8.5,2.75) {Kripke 结构（标签在状态上）};
+
+  % 第一行：可见动作
+  \node[vstate] (lA) at (0.3,1.8) {$A$};
+  \node[vstate] (lZ) at (2.8,1.8) {$Z$};
+  \draw[vedge] (lA) -- node[above,font=\scriptsize] {咖啡} (lZ);
+
+  \draw[-{Stealth[length=2.4mm,width=1.8mm]},line width=1.05pt,Teal] (3.7,1.8) -- node[above,font=\scriptsize,text=Teal] {嵌入} (5.1,1.8);
+
+  \node[vstate,minimum size=8.6mm] (kA) at (6.0,1.8) {\scriptsize$\{\bot\}$};
+  \node[vgold,minimum size=9.2mm] (kX) at (8.5,1.8) {\scriptsize$\{\text{咖啡}\}$};
+  \node[vstate,minimum size=8.6mm] (kZ) at (11.0,1.8) {\scriptsize$\{\bot\}$};
+  \draw[vedge] (kA) -- (kX);
+  \draw[vedge] (kX) -- (kZ);
+  \node[below=1.5pt of kA,font=\scriptsize\bfseries,text=Navy] {$A$};
+  \node[below=1.5pt of kX,font=\scriptsize\bfseries,text=Gold] {$\langle\text{咖啡},Z\rangle$};
+  \node[below=1.5pt of kZ,font=\scriptsize\bfseries,text=Navy] {$Z$};
+
+  % 第二行：内部动作 tau
+  \node[vstate] (lC) at (0.3,0.25) {$C$};
+  \node[vstate] (lA2) at (2.8,0.25) {$A$};
+  \draw[vedge,Warm] (lC) -- node[above,font=\scriptsize,text=Warm] {$\tau$} (lA2);
+
+  \draw[-{Stealth[length=2.4mm,width=1.8mm]},line width=1.05pt,Teal] (3.7,0.25) -- node[above,font=\scriptsize,text=Teal] {直连} (5.1,0.25);
+
+  \node[vstate,minimum size=8.6mm] (kC) at (6.0,0.25) {\scriptsize$\{\bot\}$};
+  \node[vstate,minimum size=8.6mm] (kA2) at (11.0,0.25) {\scriptsize$\{\bot\}$};
+  \draw[vedge] (kC) -- node[above,font=\scriptsize,text=Muted] {不插入中间状态} (kA2);
+  \node[below=1.5pt of kC,font=\scriptsize\bfseries,text=Navy] {$C$};
+  \node[below=1.5pt of kA2,font=\scriptsize\bfseries,text=Navy] {$A$};
+\end{tikzpicture}}
+
+% 3. 机器 A 与 C 的 LTS 与 Kripke 对照
+\newcommand{\vendingACcompare}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.86,transform shape]
+  % 左侧 LTS
+  \node[font=\small\bfseries,text=Navy] at (2.3,3.35) {原 LTS（机器 $A$ 与 $C$）};
+  \node[vteal] (C) at (0.3,1.4) {$C$};
+  \node[vteal] (A) at (2.2,1.4) {$A$};
+  \node[vstate] (Z1) at (4.3,2.2) {$Z$};
+  \node[vstate] (Z2) at (4.3,0.6) {$Z$};
+  \draw[vedge,Warm] (C) -- node[above,font=\scriptsize,text=Warm] {$\tau$} (A);
+  \draw[vedge] (A) -- node[above,sloped,font=\scriptsize] {咖啡} (Z1);
+  \draw[vedge] (A) -- node[below,sloped,font=\scriptsize] {茶} (Z2);
+  \node[vlab,below=2pt of C] {待初始化};
+  \node[vlab,below=2pt of A] {待点单};
+
+  \draw[Muted!50,densely dashed] (5.3,-0.15) -- (5.3,3.5);
+
+  % 右侧 Kripke
+  \node[font=\small\bfseries,text=Navy] at (9.0,3.35) {嵌入后的 5 状态 Kripke 结构};
+  \node[vteal] (kC) at (6.1,1.4) {$C$};
+  \node[vteal] (kA) at (7.9,1.4) {$A$};
+  \node[vgold] (kX) at (9.8,2.2) {$X$};
+  \node[vcool] (kY) at (9.8,0.6) {$Y$};
+  \node[vstate] (kZ) at (11.7,1.4) {$Z$};
+  \draw[vedge] (kC) -- (kA);
+  \draw[vedge] (kA) -- (kX);
+  \draw[vedge] (kA) -- (kY);
+  \draw[vedge] (kX) -- (kZ);
+  \draw[vedge] (kY) -- (kZ);
+  \node[vlab,below=1pt of kC] {$\{\bot\}$};
+  \node[vlab,below=1pt of kA] {$\{\bot\}$};
+  \node[vlab,above=1pt of kX,text=Gold] {$\{\text{咖啡}\}$};
+  \node[vlab,below=1pt of kY,text=Cool] {$\{\text{茶}\}$};
+  \node[vlab,below=1pt of kZ] {$\{\bot\}$};
+\end{tikzpicture}}
+
+% 4. (A, C) 与 (C, A) 的匹配验证图
+\newcommand{\matchAC}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.82,transform shape]
+  % 左：A -> X 由 C -> A -> X 匹配 (k=2)
+  \node[font=\small\bfseries,text=Navy] at (2.2,2.35) {$(A,C)$：匹配 $A\to X$（$k=2$）};
+  \node[vteal] (s0) at (0.3,1.5) {$A$};
+  \node[vgold] (s1) at (4.1,1.5) {$X$};
+  \node[vteal] (t0) at (0.3,0.15) {$C$};
+  \node[vteal] (t1) at (2.2,0.15) {$A$};
+  \node[vgold] (t2) at (4.1,0.15) {$X$};
+  \draw[vedge] (s0) -- (s1);
+  \draw[vedge] (t0) -- (t1);
+  \draw[vedge] (t1) -- (t2);
+  \draw[Teal,dashed,line width=.85pt] (s0) -- node[left,font=\scriptsize] {$R$} (t0);
+  \draw[Teal,dashed,line width=.85pt] (s0) -- node[above,sloped,font=\scriptsize] {$R$} (t1);
+  \draw[Teal,dashed,line width=.85pt] (s1) -- node[right,font=\scriptsize] {$R$} (t2);
+  \node[vlab,below=1pt of t0] {$t_0$};
+  \node[vlab,below=1pt of t1] {$t_1$};
+  \node[vlab,below=1pt of t2] {$t_2$};
+
+  \draw[Muted!50,densely dashed] (5.5,-0.35) -- (5.5,2.55);
+
+  % 右：C -> A 由 A 原地匹配 (k=0)
+  \node[font=\small\bfseries,text=Navy] at (8.7,2.35) {$(C,A)$：匹配 $C\to A$（$k=0$）};
+  \node[vteal] (c0) at (6.9,1.5) {$C$};
+  \node[vteal] (c1) at (10.3,1.5) {$A$};
+  \node[vteal] (a0) at (8.6,0.15) {$A$};
+  \draw[vedge] (c0) -- (c1);
+  \draw[Teal,dashed,line width=.85pt] (c0) -- node[left,font=\scriptsize] {$R$} (a0);
+  \draw[Teal,dashed,line width=.85pt] (c1) -- node[right,font=\scriptsize] {$R$} (a0);
+  \node[vlab,below=1pt of a0] {$t_0=A$（原地不动）};
+\end{tikzpicture}}
+
+% 5. 反例：A 与 B 不等价
+\newcommand{\counterAB}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.84,transform shape]
+  % 上半：B -> K 迫使 A 不动
+  \node[font=\small\bfseries,text=Navy,anchor=west] at (-0.2,3.75) {步骤 1：$B\to K$ 迫使 $A$ 原地不动（$k=0$）};
+  \node[vwarm] (B) at (0.4,2.55) {$B$};
+  \node[vstate] (K) at (2.3,2.55) {$K$};
+  \node[vteal] (A) at (4.5,2.55) {$A$};
+  \node[vgold] (X1) at (6.4,3.05) {$X$};
+  \node[vcool] (Y1) at (6.4,2.05) {$Y$};
+  \draw[vedge,Warm] (B) -- (K);
+  \draw[vedge] (A) -- (X1);
+  \draw[vedge] (A) -- (Y1);
+  \draw[Warm,dashed,line width=.85pt] (K) -- node[above,font=\scriptsize,text=Warm] {必有 $KRA$} (A);
+  \node[vlab,below=1pt of B] {$\{\bot\}$};
+  \node[vlab,below=1pt of K] {$\{\bot\}$};
+  \node[vlab,below=1pt of A] {$\{\bot\}$};
+  \node[vlab,right=1pt of X1,text=Gold] {$\{\text{咖啡}\}$};
+  \node[vlab,right=1pt of Y1,text=Cool] {$\{\text{茶}\}$};
+
+  % 下半：A -> Y，K 无法匹配
+  \node[font=\small\bfseries,text=Navy,anchor=west] at (-0.2,1.15) {步骤 2：$A\to Y$，但 $K$ 无法到达 $\{\text{茶}\}$};
+  \node[vteal] (A2) at (0.4,0.2) {$A$};
+  \node[vcool] (Y2) at (2.3,0.2) {$Y$};
+  \node[vstate] (K2) at (4.5,0.2) {$K$};
+  \node[vgold] (X2) at (6.2,0.2) {$X$};
+  \node[vstate] (Z2) at (7.8,0.2) {$Z$};
+  \draw[vedge,Cool] (A2) -- (Y2);
+  \draw[vedge] (K2) -- (X2);
+  \draw[vedge] (X2) -- (Z2);
+  \node[vlab,below=1pt of A2] {$\{\bot\}$};
+  \node[vlab,below=1pt of Y2,text=Cool] {$\{\text{茶}\}$};
+  \node[vlab,below=1pt of K2] {$\{\bot\}$};
+  \node[vlab,below=1pt of X2,text=Gold] {$\{\text{咖啡}\}$};
+  \node[vlab,below=1pt of Z2] {$\{\bot\}$};
+\end{tikzpicture}}
+
+% 6. 块内可达路径：合法 vs 非法
+\newcommand{\reachPathDemo}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.95,transform shape]
+  % 合法路径
+  \draw[vzone,draw=Teal!70,fill=Teal!5] (-0.55,1.25) rectangle (2.65,2.55);
+  \draw[vzone,draw=Cool!70,fill=Cool!5] (3.35,1.25) rectangle (4.75,2.55);
+  \node[font=\scriptsize\bfseries,text=Teal] at (1.05,2.35) {出发块 $U$};
+  \node[font=\scriptsize\bfseries,text=Cool] at (4.05,2.35) {目标块 $V$};
+  \node[vteal,minimum size=7mm] (s1) at (0.1,1.75) {$s$};
+  \node[vteal,minimum size=7mm] (u1) at (2.0,1.75) {$u$};
+  \node[vcool,minimum size=7mm] (v1) at (4.05,1.75) {$v$};
+  \draw[vedge,Teal] (s1) -- node[above,font=\scriptsize,text=Teal] {惰性边} (u1);
+  \draw[vedge,Teal] (u1) -- (v1);
+  \node[right=3mm of v1,font=\small\bfseries,text=Teal] {合法（留在 $U$ 内直到进入 $V$）};
+
+  % 非法路径
+  \draw[vzone,draw=Teal!70,fill=Teal!5] (-0.55,-0.55) rectangle (0.75,0.75);
+  \draw[vzone,draw=Warm!70,fill=Warm!5] (1.35,-0.55) rectangle (2.65,0.75);
+  \draw[vzone,draw=Cool!70,fill=Cool!5] (3.35,-0.55) rectangle (4.75,0.75);
+  \node[font=\scriptsize\bfseries,text=Teal] at (0.1,0.55) {$U$};
+  \node[font=\scriptsize\bfseries,text=Warm] at (2.0,0.55) {第三块};
+  \node[font=\scriptsize\bfseries,text=Cool] at (4.05,0.55) {$V$};
+  \node[vteal,minimum size=7mm] (s2) at (0.1,-0.05) {$s$};
+  \node[vwarm,minimum size=7mm] (w2) at (2.0,-0.05) {$w$};
+  \node[vcool,minimum size=7mm] (v2) at (4.05,-0.05) {$v$};
+  \draw[vedge,Warm,densely dashed] (s2) -- (w2);
+  \draw[vedge,Warm,densely dashed] (w2) -- (v2);
+  \node[right=3mm of v2,font=\small\bfseries,text=Warm] {不合法（先离开了 $U$ 经过第三块）};
+\end{tikzpicture}}
+
+% 7. 稳定性三种情形
+\newcommand{\stabilityCases}{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.92,transform shape]
+  % 情形 1：全可达（稳定）
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,text=Teal] at (1.5,1.65) {都能到达（稳定）};
+    \draw[vzone,draw=Teal!65,fill=Teal!5] (-0.45,-0.45) rectangle (2.05,1.25);
+    \draw[vzone,draw=Cool!65,fill=Cool!5] (2.45,-0.45) rectangle (3.55,1.25);
+    \node[vteal,minimum size=7mm] (p1) at (0.1,0.4) {$p$};
+    \node[vteal,minimum size=7mm] (q1) at (1.5,0.4) {$q$};
+    \node[vcool,minimum size=7mm] (r1) at (3.0,0.4) {$r$};
+    \draw[vedge] (p1) -- (q1);
+    \draw[vedge,Teal] (q1) -- (r1);
+    \node[font=\scriptsize,text=Muted] at (0.8,-0.25) {$U$};
+    \node[font=\scriptsize,text=Muted] at (3.0,-0.25) {$V$};
+  \end{scope}
+
+  % 情形 2：全不可达（稳定）
+  \begin{scope}[shift={(4.45,0)}]
+    \node[font=\small\bfseries,text=Teal] at (1.5,1.65) {都不能到达（稳定）};
+    \draw[vzone,draw=Teal!65,fill=Teal!5] (-0.45,-0.45) rectangle (2.05,1.25);
+    \draw[vzone,draw=Cool!65,fill=Cool!5] (2.45,-0.45) rectangle (3.55,1.25);
+    \node[vstate,minimum size=7mm] (p2) at (0.1,0.4) {$p$};
+    \node[vstate,minimum size=7mm] (q2) at (1.5,0.4) {$q$};
+    \node[vcool,minimum size=7mm] (r2) at (3.0,0.4) {$r$};
+    \draw[vedge] (p2) -- (q2);
+    \node[font=\scriptsize,text=Muted] at (0.8,-0.25) {$U$};
+    \node[font=\scriptsize,text=Muted] at (3.0,-0.25) {$V$};
+  \end{scope}
+
+  % 情形 3：部分可达（不稳定）
+  \begin{scope}[shift={(8.9,0)}]
+    \node[font=\small\bfseries,text=Warm] at (1.5,1.65) {部分可达（不稳定）};
+    \draw[vzone,draw=Warm!70,fill=Warm!5] (-0.45,-0.45) rectangle (2.05,1.25);
+    \draw[vzone,draw=Cool!65,fill=Cool!5] (2.45,-0.45) rectangle (3.55,1.25);
+    \node[vwarm,minimum size=7mm] (p3) at (0.1,0.4) {$p$};
+    \node[vteal,minimum size=7mm] (q3) at (1.5,0.4) {$q$};
+    \node[vcool,minimum size=7mm] (r3) at (3.0,0.4) {$r$};
+    \draw[vedge,Teal] (q3) -- (r3);
+    \node[font=\scriptsize,text=Muted] at (0.8,-0.25) {$U$};
+    \node[font=\scriptsize,text=Muted] at (3.0,-0.25) {$V$};
+  \end{scope}
+\end{tikzpicture}}
+
+% 8. 三台饮料机合并后的 8 状态 Kripke 结构（参数化模式）
+\newcommand{\allVending}[1]{%
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.92,transform shape]
+  \path[use as bounding box] (-0.65,-0.75) rectangle (7.0,3.65);
+  \tikzset{
+    sC/.style={vteal}, sA/.style={vteal}, sB/.style={vteal},
+    sK/.style={vteal}, sT/.style={vteal}, sZ/.style={vteal},
+    sX/.style={vgold}, sY/.style={vcool},
+    eCA/.style={}, eBK/.style={}, eBT/.style={},
+    eAX/.style={}, eAY/.style={}, eKX/.style={}, eTY/.style={},
+    eXZ/.style={}, eYZ/.style={}
+  }
+  \ifcase#1
+    % mode 0: 初始划分
+  \or
+    % mode 1: 第1轮按 {X}(咖啡) 拆分
+    \tikzset{
+      sC/.style={vteal}, sA/.style={vtealfill}, sB/.style={vteal}, sK/.style={vtealfill},
+      sT/.style={vwarm}, sZ/.style={vwarm},
+      sX/.style={vstate,draw=Gold,fill=Gold,text=white}, sY/.style={vstate,draw=Muted,text=Muted},
+      eAX/.style={draw=Teal,line width=1.35pt}, eKX/.style={draw=Teal,line width=1.35pt}
+    }
+  \or
+    % mode 2: 第2轮按 {Y}(茶) 拆分
+    \draw[vzone,draw=Teal!70,fill=Teal!5] (-0.52,2.45) rectangle (2.52,3.5);
+    \draw[vzone,draw=Warm!70,fill=Warm!5] (-0.52,0.52) rectangle (2.52,1.98);
+    \tikzset{
+      sC/.style={vteal}, sA/.style={vtealfill},
+      sB/.style={vwarm}, sK/.style={vwarm},
+      sT/.style={vtealfill}, sZ/.style={vstate},
+      sX/.style={vstate,draw=Muted,text=Muted},
+      sY/.style={vstate,draw=Cool,fill=Cool,text=white},
+      eAY/.style={draw=Teal,line width=1.35pt}, eTY/.style={draw=Teal,line width=1.35pt},
+      eBT/.style={draw=Muted,densely dashed}
+    }
+  \or
+    % mode 3: 第3轮按 {T} 重查 {B,K}
+    \draw[vzone,draw=Teal!65,fill=Teal!5] (-0.52,2.45) rectangle (2.52,3.5);
+    \draw[vzone,draw=Warm!75,fill=Warm!5] (-0.52,0.52) rectangle (2.52,1.98);
+    \tikzset{
+      sC/.style={vteal}, sA/.style={vteal},
+      sB/.style={vstate,draw=Warm,fill=Warm,text=white}, sK/.style={vwarm},
+      sT/.style={vstate,draw=Navy,fill=Navy,text=white}, sZ/.style={vstate},
+      sX/.style={vstate,draw=Muted,text=Muted}, sY/.style={vstate,draw=Muted,text=Muted},
+      eBT/.style={draw=Warm,line width=1.4pt}
+    }
+  \or
+    % mode 4: 最终稳定划分
+    \draw[vzone,draw=Teal!75,fill=Teal!6] (-0.52,2.45) rectangle (2.52,3.5);
+    \tikzset{
+      sC/.style={vteal}, sA/.style={vteal},
+      sB/.style={vstate}, sK/.style={vstate}, sT/.style={vstate}, sZ/.style={vstate},
+      sX/.style={vgold}, sY/.style={vcool}
+    }
+  \or
+    % mode 5: 底部状态（初始块）
+    \tikzset{
+      sC/.style={vstate}, sB/.style={vstate},
+      sA/.style={vbot,draw=Teal,fill=Teal!12,text=Teal},
+      sK/.style={vbot,draw=Teal,fill=Teal!12,text=Teal},
+      sT/.style={vbot,draw=Warm,fill=Warm!12,text=Warm},
+      sZ/.style={vbot,draw=Warm,fill=Warm!12,text=Warm},
+      sX/.style={vstate,draw=Gold,fill=Gold,text=white},
+      sY/.style={vstate,draw=Muted,text=Muted},
+      eAX/.style={draw=Teal,line width=1.3pt}, eKX/.style={draw=Teal,line width=1.3pt}
+    }
+  \fi
+
+  \node[sC] (C) at (0.0,2.98) {$C$};
+  \node[sA] (A) at (2.0,2.98) {$A$};
+  \node[sB] (B) at (0.0,1.1) {$B$};
+  \node[sK] (K) at (2.0,1.5) {$K$};
+  \node[sT] (T) at (2.0,-0.15) {$T$};
+  \node[sX] (X) at (4.4,2.55) {$X$};
+  \node[sY] (Y) at (4.4,0.25) {$Y$};
+  \node[sZ] (Z) at (6.35,1.4) {$Z$};
+
+  \draw[vedge,eCA] (C) -- (A);
+  \draw[vedge,eBK] (B) -- (K);
+  \draw[vedge,eBT] (B) -- (T);
+  \draw[vedge,eAX] (A) -- (X);
+  \draw[vedge,eAY] (A) -- (Y);
+  \draw[vedge,eKX] (K) -- (X);
+  \draw[vedge,eTY] (T) -- (Y);
+  \draw[vedge,eXZ] (X) -- (Z);
+  \draw[vedge,eYZ] (Y) -- (Z);
+
+  \node[vlab,above=1pt of X,text=Gold] {$\{\text{咖啡}\}$};
+  \node[vlab,below=1pt of Y,text=Cool] {$\{\text{茶}\}$};
+  \ifnum#1=0
+    \node[vlab,above=1pt of C] {$\{\bot\}$};
+    \node[vlab,above=1pt of A] {$\{\bot\}$};
+    \node[vlab,above=1pt of B] {$\{\bot\}$};
+    \node[vlab,below=1pt of T] {$\{\bot\}$};
+    \node[vlab,below=1pt of Z] {$\{\bot\}$};
+  \fi
+\end{tikzpicture}}
