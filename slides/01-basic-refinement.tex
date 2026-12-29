@@ -1,0 +1,376 @@
+% 前半部分：分支互模拟、停顿等价与基本 O(mn) 划分细化算法
+% 1
+\begin{frame}[plain,c]
+  \titlepage
+  \talk{一}{00:00--00:15}{
+    今天介绍 Groote 等人计算分支互模拟和停顿等价的算法。我先讲问题转换和基本算法，后半部分再看如何加速。
+  }{从标题直接转到两台饮料机。}
+  {Groote, Jansen, Keiren \& Wijs. An $O(m\log n)$ Algorithm for Computing Stuttering Equivalence and Branching Bisimulation. ACM TOCL 18(2), 2017.}
+\end{frame}
+
+\section{分支互模拟}
+% 2
+\begin{frame}{饮料机的分支行为}
+\begin{center}
+  \vendingAB
+\end{center}
+\vspace{-1mm}
+\begin{columns}[onlytextwidth,t]
+  \begin{column}{.48\textwidth}
+    \topic{机器 $A$（直接点单）}
+    顾客可直接选择咖啡或茶，完成后到达订单结束状态 $Z$。
+  \end{column}
+  \begin{column}{.48\textwidth}
+    \topic{机器 $B$（内部先决定）}
+    先经内部动作 $\tau$ 进入 $K$ 或 $T$，此时只能提供其中一种饮料。
+  \end{column}
+\end{columns}
+\vspace{2mm}
+\emphtext{区别}\quad 两台机器的可见轨迹相同，但 $B$ 进入 $K$ 后，顾客就无法再选茶。
+\talk{一}{00:15--00:45}{
+  看这两台饮料机。在 $A$ 上，顾客可以选咖啡，也可以选茶。$B$ 先在内部做一次选择，进入 $K$ 就只能买咖啡，进入 $T$ 就只能买茶。虽然都能卖咖啡和茶，$B$ 在点单前已经替顾客作了选择。
+}{指向 $B\xrightarrow{\tau}K$，说明此时已不能再点茶。}
+{论文第 7 节引入分支互模拟（Branching Bisimulation），此处使用教学示例说明动机。}
+\end{frame}
+
+% 3
+\begin{frame}{分支互模拟}
+设 $M=(S,\mathrm{Act},{\to})$ 为标号迁移系统（LTS），$\tau\in\mathrm{Act}$ 为内部动作。\par
+\vspace{2mm}
+对称关系 $R\subseteq S\times S$ 称为\emphtext{分支互模拟}，当且仅当对任意 $pRq$ 及每一步 $p\xrightarrow{a}p'$，下列条件至少成立其一。
+\begin{columns}[onlytextwidth,t]
+  \begin{column}{.45\textwidth}
+    \topic{情况 1：原地匹配}
+    \[
+      a=\tau \quad\land\quad p'Rq
+    \]
+    {\small $p'$ 仍与 $q$ 相关，$q$ 可保持不动。}
+  \end{column}
+  \begin{column}{.52\textwidth}
+    \topic{情况 2：执行相同动作}
+    \[
+      q\xrightarrow{\tau^*} q_0 \xrightarrow{a} q',\qquad {\color{Teal}pRq_0},\qquad p'Rq'
+    \]
+    {\small $q$ 先走零步或多步 $\tau$ 到 $q_0$，再执行 $a$；执行前须保持 $pRq_0$。}
+  \end{column}
+\end{columns}
+\vspace{1.5mm}
+\emphtext{分支互模拟等价}\quad $p\bbis q \iff$ 存在分支互模拟 $R$ 使得 $pRq$。\par
+\vspace{1.5mm}
+{\small 对于 $B\xrightarrow{\tau} K$，$A$ 没有 $\tau$ 转移，而 $K$ 不能匹配 $A$ 的“茶”分支，故 $A\not\bbis B$。}
+\talk{一}{00:45--01:25}{
+  在标号迁移系统中，用 $\tau$ 表示不可见的内部动作。设 $p$ 和 $q$ 相关。$p$ 走一步，$q$ 如何匹配？若这是内部动作，且走完后仍与 $q$ 相关，$q$ 可以不动。否则，$q$ 可以先走若干步内部动作，再执行相同的动作。注意执行前的 $q_0$ 仍须与 $p$ 相关，执行后的两个状态也要相关。由于关系对称，反过来也要成立。
+}{指出 $pRq_0$。以 $B\to K$ 为例，$K$ 已经失去选茶的能力。}
+{论文定义 7.1–7.2，页 13:28。}
+\end{frame}
+
+\section{停顿等价}
+
+% 4
+\begin{frame}{从 LTS 到 Kripke 结构的嵌入}
+将 LTS $M=(S,\mathrm{Act},{\to})$ 嵌入 Kripke 结构 $K(M)=(S',AP,{\to'},L)$。
+\begin{center}
+  \ltsToKripke
+\end{center}
+\vspace{-2.5mm}
+\trow{原状态的标签}{所有原状态 $s\in S$ 统一赋予 $L(s)=\{\bot\}$（$\bot\notin\mathrm{Act}$ 为新符号）。}{0.8mm}
+\trow{内部转移 $\tau$}{$s\xrightarrow{\tau}t$ 直接保留为 $s\to' t$，不插入中间状态。}{0.8mm}
+\trow{可见转移 $a\neq\tau$}{$s\xrightarrow{a}t$ 改经新状态 $\langle a,t\rangle$，令 $L(\langle a,t\rangle)=\{a\}$，且 $s\to'\langle a,t\rangle\to' t$。}{0mm}
+\talk{一}{01:25--01:55}{
+  论文把这个问题转到 Kripke 结构上，标签也从边移到了状态上。原状态都标上同一个新符号。内部动作保留为一条边，可见动作 $a$ 则拆成两步，中间插入一个以 $a$ 为标签的状态。例如图中，咖啡就成了中间状态的标签。
+}{对照左右两图，指出新增状态的标签和状态名。}
+{论文定义 7.3，页 13:28–29。}
+\end{frame}
+
+% 5
+\begin{frame}{忽略发散的停顿等价}
+设 $K=(S,AP,{\to},L)$ 为 Kripke 结构，$L:S\to 2^{AP}$ 为状态标签函数。\par
+\vspace{2mm}
+对称关系 $R\subseteq S\times S$ 称为\emphtext{忽略发散的停顿等价关系}，当且仅当对任意 $sRt$ 同时满足：
+\vspace{2.5mm}
+\trow{1. 标签一致}{$L(s)=L(t)$。}{3mm}
+\trow{2. 路径匹配}{对每条边 $s\to s'$，存在路径 $t=t_0\to\cdots\to t_k$（$k\ge 0$），使得
+  \[
+    \forall\, 0\le i<k,\quad {\color{Teal}sRt_i} \qquad\text{且}\qquad s'Rt_k.
+  \]
+  当 $k=0$ 时，$t$ 原地不动，只需满足 $s'Rt$。}{2.5mm}
+若存在这样的 $R$ 使得 $sRt$，则称 $s,t$ \emphtext{忽略发散地停顿等价}，记作 $s\dbs t$。
+\talk{一}{01:55--02:30}{
+  在这个结构上，我们考虑忽略发散的停顿等价。首先，相关状态的标签要相同。其次，$s$ 走一步，$t$ 可以用一条路径来匹配。到终点之前，路径上的每个状态都要与 $s$ 相关，终点则与 $s'$ 相关。这里允许路径长度为零，也不额外要求双方匹配无限的内部停顿。
+}{先指出路径上对中间状态的要求，再说明 $k=0$ 的情形。}
+{论文定义 2.1–2.2，页 13:5。}
+\end{frame}
+
+% 6
+\begin{frame}{饮料机的内部初始化}
+比较两台饮料机：机器 $A$ 开机即可点单；机器 $C$ 先执行一次内部初始化 $\tau$ 再进入 $A$。
+\begin{center}
+  \vendingACcompare
+\end{center}
+\vspace{-1mm}
+其中 $X=\langle\text{咖啡},Z\rangle$、$Y=\langle\text{茶},Z\rangle$，原状态 $C,A,Z$ 的标签均为 $\{\bot\}$。\par
+\vspace{1.5mm}
+\emphtext{待验证问题}\quad 在嵌入后的 5 状态 Kripke 结构中，是否满足 $A\dbs C$？
+\talk{一}{02:30--02:50}{
+  再看机器 $C$。它先做一次内部初始化，随后就进入 $A$。转换后，咖啡和茶分别对应中间状态 $X$ 和 $Y$。这一步初始化能否忽略？
+}{指向右图中标签相同的 $C$ 和 $A$。}
+{教学示例，对应定义 7.3 与定义 2.2。}
+\end{frame}
+
+% 7
+\begin{frame}{$A\dbs C$ 的验证}
+构造对称关系\quad $R = \bigl\{(A,A),(C,C),(X,X),(Y,Y),(Z,Z),\,{\color{Teal}(A,C),(C,A)}\bigr\}$。
+\begin{center}
+  \matchAC
+\end{center}
+\vspace{-3mm}
+\begin{columns}[onlytextwidth,t]
+  \begin{column}{.48\textwidth}
+    \topic{检查 $(A,C)$（$k=2$）}
+    {\small $A\to X$ 由 $C\to A\to X$ 匹配，满足 $ARC,\,ARA,\,XRX$（$A\to Y$ 同理）。}
+  \end{column}
+  \begin{column}{.48\textwidth}
+    \topic{检查 $(C,A)$（$k=0$）}
+    {\small $C\to A$ 由 $A$ 原地不动匹配，$t_0=A$，终点满足 $ARA$。自反状态对显然成立。}
+  \end{column}
+\end{columns}
+\vspace{2mm}
+\emphtext{结论}\quad $R$ 中全部 7 对状态均满足定义 2.2，因此 $A\dbs C$。
+\talk{一}{02:50--03:30}{
+  把每个状态与自己配对，再加上 $(A,C)$ 和 $(C,A)$。先看左图，$A$ 走一步到 $X$，$C$ 可以先到 $A$，再到 $X$。终点前经过的 $C$ 和 $A$ 都与 $A$ 相关，走到 $Y$ 也是一样。反过来看右图，$C$ 走到 $A$，$A$ 只要原地不动，终点就相同了。两个方向都满足定义，所以 $A$ 和 $C$ 停顿等价。
+}{左边用两步匹配，右边用零步匹配。}
+{论文定义 2.2，页 13:5。}
+\end{frame}
+
+% 8
+\begin{frame}{分支互模拟与停顿等价的关系}
+\begin{theorem}[7.4]
+\upshape
+设 $M=(S,\mathrm{Act},{\to})$ 为 LTS，$K(M)$ 为按定义 7.3 构造的 Kripke 结构。对任意原状态 $s,t\in S$：
+\[
+  s \bbis t\text{（在 }M\text{ 中）} \quad\Longleftrightarrow\quad s \dbs t\text{（在 }K(M)\text{ 中）}.
+\]
+设 $\Part$ 为 $K(M)$ 的忽略发散的停顿等价类划分，则 $M$ 的分支互模拟等价类集合为：
+\[
+  \bigl\{\, D\cap S \;\big|\; D\in\Part,\; D\cap S\neq\varnothing \,\bigr\}.
+\]
+\end{theorem}
+\topic{代入机器 $A,C$ 示例（$S=\{A,C,Z\}$）}
+\begin{itemize}
+  \item $K(M)$ 中 $X,Y$ 标签唯一各自成类；$Z$ 无出边不能匹配 $A\to X$，故 $\Part=\bigl\{\{A,C\},\{Z\},\{X\},\{Y\}\bigr\}$。
+  \item 与 $S$ 取交集并舍去空集，还原原系统等价类：\emphtext{$\{A,C\}$ 与 $\{Z\}$}（即 $A\bbis C$）。
+\end{itemize}
+\talk{一}{03:30--04:05}{
+  定理 7.4 说明，两个原状态分支互模拟，当且仅当它们在转换后的结构中忽略发散地停顿等价。因此求出停顿等价类后，只需把每个类与原状态集取交集，舍去空集。这里去掉新增的 $X$ 和 $Y$，就剩下 $A,C$ 这一类和单独的 $Z$。
+}{强调定理比较的是原系统中的状态。}
+{论文定理 7.4，页 13:29，转引自 De Nicola 与 Vaandrager (1995)。}
+\end{frame}
+
+% 9
+\begin{frame}{$A\not\dbs B$ 的证明}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.56\textwidth}
+    \counterAB
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \topic{反证法：假设 $A\dbs B$}
+    取定义 2.2 中的 $R$，使得 $BRA$。\par
+    \vspace{2mm}
+    \emphtext{1. 检验 $B\to K$}\par
+    {\small $A$ 的出边指向 $X[\{\text{咖啡}\}]$ 或 $Y[\{\text{茶}\}]$，标签均非 $\{\bot\}$，无法与 $B,K$ 配对；故 $A$ 只能原地不动（$k=0$），必有 $KRA$。}\par
+    \vspace{2mm}
+    \emphtext{2. 检验 $A\to Y$}\par
+    {\small 由对称性，$K$ 须匹配 $A\to Y$。但 $K$ 无法到达标签为 $\{\text{茶}\}$ 的点，矛盾。}\par
+    \vspace{2mm}
+    \emphtext{结论}\quad $A\not\dbs B \implies A\not\bbis B$。
+  \end{column}
+\end{columns}
+\talk{一}{04:05--04:40}{
+  回到开头，假设 $A$ 和 $B$ 停顿等价。$B$ 走到 $K$ 时，$A$ 一动就会遇到饮料标签，因而只能原地匹配。这就要求 $K$ 和 $A$ 相关。反过来，$A$ 能走到表示茶的 $Y$，但从 $K$ 出发根本到不了带茶标签的状态，矛盾。由定理可知，两者在原系统中也不等价。
+}{沿图先看 $B$ 的内部选择，再看 $A$ 点茶。}
+{教学对照示例，结合定义 2.2 与定理 7.4。}
+\end{frame}
+
+\section{\texorpdfstring{$O(mn)$ 算法}{O(mn) 算法}}
+
+% 10
+\begin{frame}{最粗稳定划分}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.56\textwidth}
+    \allVending{0}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \topic{初始划分 $\Part_0$ 与无环化}
+    记 $S=\{A,B,C,K,T,Z\}$。按标签划分得 $\Part_0=\{S,\{X\},\{Y\}\}$。\par
+    \vspace{2mm}
+    收缩各块内同标签强连通分量并删自环，保证块内\emphtext{有向无环}。\par
+    \vspace{3mm}
+    \topic{最粗稳定划分}
+    若每个状态单独成块，划分虽稳定，却拆散了等价的 $A,C$。\par
+  \end{column}
+\end{columns}
+\par\vspace{3mm}
+\emphtext{目标}\quad 在 $\Part_0$ 的所有稳定细化中求最粗的一个，即 $\dbs$ 对应的划分。
+\talk{一}{04:40--05:15}{
+  如何一次求出所有等价类？把三台机器合在一起，先按标签分成三块。一般还要收缩同标签的强连通分量并删去自环，使块内无环。如果把每个状态单独分一块，虽然也稳定，却会拆散等价的 $A$ 和 $C$。因此我们要求保持标签一致的最粗稳定划分。
+}{指出六个原状态在同一块，咖啡和茶各占一块。}
+{论文第 3 节，页 13:6–7。}
+\end{frame}
+
+% 11
+\begin{frame}{块内路径与可达性}
+设 $U,V\in\Part$ 是两个不同的块。块内的转移称为\emphtext{惰性转移}。对 $s\in U$，若存在路径 $s=s_0\to\cdots\to s_k$（$k\ge 1$）满足
+\[
+  \forall\, 0\le i<k,\quad {\color{Teal}s_i\in U} \qquad\text{且}\qquad s_k\in V,
+\]
+则称 $s$ 可从 $U$ 到达 $V$。记
+\[
+  \spb(U,V)=\bigl\{s\in U \mid s\text{ 可从 }U\text{ 到达 }V\bigr\},\qquad
+  \cospb(U,V)=U\setminus\spb(U,V).
+\]
+\centering
+\resizebox{.65\linewidth}{!}{\reachPathDemo}
+\talk{一}{05:15--05:45}{
+  取两个不同的块 $U$ 和 $V$。从 $U$ 中的一个状态出发，可以先在块内走若干步，但第一次离开 $U$ 就必须进入 $V$。满足这一条件的状态组成 $\spb(U,V)$，剩下的组成 $\cospb(U,V)$。绕道第三个块再到 $V$ 的路径不算。
+}{对照图中的两条路径，强调第一次离开出发块的位置。}
+{论文第 3 节，页 13:6–7。}
+\end{frame}
+
+% 12
+\begin{frame}{稳定性}
+称块 $U$ 在目标块 $V$ 下\emphtext{稳定}，当且仅当 $\spb(U,V)=U$ 或 $\spb(U,V)=\varnothing$。也就是说，$U$ 中的点要么都能到达 $V$，要么都不能到达 $V$。
+\begin{center}
+  \stabilityCases
+\end{center}
+\vspace{2mm}
+\trow{拆分充要条件}{$U$ 对 $V$ 不稳定 $\iff \varnothing\subsetneq\spb(U,V)\subsetneq U$。此时 $V$ 为\emphtext{分裂器}，用 $\spb(U,V)$ 与 $\cospb(U,V)$ 替换 $U$。}{2mm}
+\trow{稳定划分}{$U$ 在 $V$ 下稳定并不意味着 $V$ 在 $U$ 下稳定。若任意两个不同的块相对于对方均稳定，则称 $\Part$ 为\emphtext{稳定划分}。}{0mm}
+\talk{一}{05:45--06:15}{
+  如果 $U$ 里的状态都能这样到达 $V$，或者都不能到达，$U$ 就相对于 $V$ 稳定。一部分能到，另一部分不能到，才需要把它拆开。注意这里有方向之分。要使整个划分稳定，每一对不同的块都得按两个方向检查。
+}{左图中 $p$ 虽无直达边，仍能经同块的 $q$ 到达目标。}
+{论文第 3 节，页 13:6–7。}
+\end{frame}
+
+% 13
+\begin{frame}{第一轮细化（咖啡 $\{X\}$）}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.56\textwidth}
+    \allVending{1}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \topic{以 $V=\{X\}$（咖啡）检验 $U$}
+    出发块 $U=\{A,B,C,K,T,Z\}$。\par
+    \vspace{2mm}
+    \begin{itemize}
+      \item \textcolor{Teal}{\bfseries $\spb(U,V)=\{A,B,C,K\}$}\par
+            $A,K$ 直达 $X$；$C\to A$、$B\to K$ 为块内惰性边，故均可到达 $X$。
+      \item \textcolor{Warm}{\bfseries $\cospb(U,V)=\{T,Z\}$}\par
+            $T$ 只能到茶，$Z$ 无出边，均无法到达 $X$。
+    \end{itemize}
+    \vspace{2mm}
+    \emphtext{结果}\quad 拆为 $\{A,B,C,K\}$ 与 $\{T,Z\}$。两者对 $\{X\}$ 已稳定，但对 $\{Y\}$ 仍不稳定。
+  \end{column}
+\end{columns}
+\talk{一}{06:15--06:45}{
+  第一轮以咖啡块为目标。$A$ 和 $K$ 可以直接到达 $X$。$C$ 可以先到 $A$，$B$ 可以先到 $K$，这两步都在块内。剩下的 $T$ 只能出茶，$Z$ 没有出边。因此把这四个能到达咖啡的状态分到一块，$T$ 和 $Z$ 留在另一块。
+}{指向两条块内边，再指出分开后的两个块。}
+{论文算法 1，页 13:7–8。}
+\end{frame}
+
+% 14
+\begin{frame}{第二轮细化（茶 $\{Y\}$）}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.56\textwidth}
+    \allVending{2}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \topic{以 $V=\{Y\}$（茶）检验当前各块}
+    \emphtext{1. 检验 $\{A,B,C,K\}$}\par
+    $A$ 直达 $Y$，$C$ 经 $A$ 到达 $Y$。\par
+    $K$ 只能到 $X$。由于 $T$ 已在另一块中，$B\to T\to Y$ 的第一步就\emphtext{离开了当前块}。\par
+    $\Longrightarrow$ 拆为 $\{A,C\}$ 与 $\{B,K\}$。\par
+    \vspace{2.5mm}
+    \emphtext{2. 检验 $\{T,Z\}$}\par
+    $T$ 直达 $Y$，$Z$ 无出边 $\Longrightarrow$ 拆为 $\{T\}$ 与 $\{Z\}$。
+  \end{column}
+\end{columns}
+\vspace{1.5mm}
+\centering
+第 2 轮后，6 个原状态分为 $\{A,C\},\;\{B,K\},\;\{T\},\;\{Z\}$。
+\talk{一}{06:45--07:20}{
+  第二轮考虑茶。$A$ 能直接到达 $Y$，$C$ 可以经过 $A$，$K$ 只能出咖啡。那 $B$ 能不能经过 $T$ 去买茶？注意上一轮已经把 $T$ 分到了另一块，$B$ 到 $T$ 这一步就离开了当前块，所以这条路不算。于是 $A,C$ 和 $B,K$ 分开。另一块中，只有 $T$ 能出茶，也要把 $T$ 和 $Z$ 分开。
+}{指出虚线所示的跨块边 $B\to T$。}
+{论文算法 1，页 13:8。}
+\end{frame}
+
+% 15
+\begin{frame}{第三轮细化（新块 $\{T\}$）}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.56\textwidth}
+    \allVending{3}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \topic{为何还要以新块 $\{T\}$ 为目标？}
+    在 $\{B,K\}$ 中，两者都能到咖啡、都不能在本块内到茶；但 $B\to T$ 可直达新块 $\{T\}$，$K$ 不能。\par
+    $\Longrightarrow$ 拆为 $\{B\}$ 与 $\{K\}$。\par
+    \vspace{3mm}
+    \topic{最终稳定划分与等价类}
+    $\{A,C\}$ 对所有外部目标行为一致，其余皆为单点块，算法终止。\par
+    与原状态集 $S$ 取交集，得分支互模拟等价类：
+    \[
+      {\color{cprimary}\boldsymbol{\{A,C\}}},\;\{B\},\;\{K\},\;\{T\},\;\{Z\}.
+    \]
+  \end{column}
+\end{columns}
+\talk{一}{07:20--07:50}{
+  现在 $B$ 和 $K$ 对咖啡和茶这两个目标的回答相同，还能再分吗？以新产生的 $T$ 所在的块为目标，$B$ 能直达，$K$ 不能，二者也就分开了。此时只有 $A,C$ 仍在同一块，它们对每个目标都稳定。去掉 $X,Y$，原系统共有五个等价类。
+}{说明新产生的块也可以作为分裂器。}
+{论文算法 1 与定理 7.4。}
+\end{frame}
+
+% 16
+\begin{frame}{底状态与稳定性}
+无惰性出边的点称为\emphtext{底状态}。块内无环，故每个点均可沿惰性边到达某个底状态。
+\vspace{-1mm}
+\begin{columns}[onlytextwidth,c]
+  \begin{column}{.56\textwidth}
+    \allVending{5}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \topic{引理 3.2（稳定性快速判据）}
+    对于不同的块 $U,V$，$U$ 在 $V$ 下不稳定，当且仅当下列两点同时成立。
+    \begin{enumerate}
+      \item $U$ 中有点能直达 $V$。
+      \item $U$ 中有\emphtext{底状态}不能直达 $V$。
+    \end{enumerate}
+    \vspace{1.5mm}
+    \topic{饮料机示例（目标 $\{X\}$）}
+    {\small 双圈 $A,K,T,Z$ 为底状态。$A,K$ 直达 $X$ 而 $T,Z$ 不能 $\Rightarrow$ 立即检出不稳定，再反向搜全 $\{A,B,C,K\}$。}
+  \end{column}
+\end{columns}
+\talk{一}{07:50--08:35}{
+  再看第一轮，怎么快速判断需不需要拆分？没有块内出边的状态称为底状态。由于块内无环，每个状态都能沿块内边走到某个底状态。如果所有底状态都有边直达目标，全块就都能到达。反过来，只要块内有状态能直达，却有底状态不能直达，这个块就不稳定。图中 $A,K$ 能直达咖啡，底状态 $T,Z$ 不能，所以需要拆分。
+}{先指双圈，再说明只在需要拆分时沿块内边反向搜索。}
+{论文引理 3.2 与算法 1，页 13:8。}
+\end{frame}
+
+% 17
+\begin{frame}{基本算法的正确性与复杂度}
+\topic{正确性（引理 3.1）}
+\trow{不拆散等价对}{{\small 若 $s\dbs t$ 且划分未拆散等价类，则两者对任一目标块的可达性相同。}}{1mm}
+\trow{终止即等价}{{\small 全部稳定后令 $sRt\iff s,t$ 同块，满足定义 2.2，故为最粗稳定划分。}}{2.5mm}
+\topic{时间复杂度（算法 1，$n$ 个状态，$m$ 条转移，$n=O(m)$）}
+\trow{寻找分裂器}{{\small 扫描目标块入边，统计前驱块中直达它的底状态数，每轮 $O(n+m)$。}}{1mm}
+\trow{执行细化}{{\small 在受影响的互不相交块内沿惰性边反向搜索分块，每轮 $O(n+m)$。}}{1mm}
+\trow{细化轮数}{{\small 每次有效拆分至少增加 1 个块，最多细化 $n-|\Part_0|$ 次（加 1 次终检）。}}{-1mm}
+\[
+  T = O\bigl((n-|\Part_0|+1)(n+m)\bigr) = {\color{Teal}O(mn)},\qquad \text{空间复杂度 } O(m).
+\]
+\vspace{-1.5mm}
+\centering
+\emphtext{性能瓶颈}\quad 每轮哪怕只拆出 1 个状态，后续仍可能重扫全图。如何降至 $O(m\log n)$？
+\talk{一}{08:35--09:30}{
+  等价状态对目标块的可达性相同，细化不会把它们拆开。反过来，划分稳定时，同块关系满足停顿等价的定义，所以结果就是最粗稳定划分。记状态数为 $n$，转移数为 $m$。每轮扫描入边寻找分裂器，再反向搜索分块，时间都是线性的。每轮有效细化至少增加一个块，至多有 $n$ 轮。在论文的假设下，总时间是 $O(mn)$。哪怕只拆出一个状态，也可能重扫全图。接下来请第二位讲者介绍，怎样避免反复扫描，把总时间降到 $O(m\log n)$。
+}{交接时停在重复扫描的瓶颈上。}
+{论文第 2–3 节，引理 3.1–3.2、算法 1，页 13:5–8。}
+\end{frame}
